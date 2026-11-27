@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>YGR, אב־טיפוס מלצרית ומטבח</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap">
+<style>
+/* Layout: screen switcher strip on top, iPad (1180x820) below, scaled to fit.
+   Identity: white floor plan, ink-black for whatever is "in hand" (selected table, its panel, the cart),
+   one hot orange for "this needs you". Heebo heavy as the voice; huge table numbers are the memorable thing. */
+:root{
+  color-scheme:light;
+  --stage:#E4E9F0; --white:#FFFFFF; --floor:#F8FAFC; --zone:#EEF2F7;
+  --ink:#0E1B2E; --ink2:#16263D; --ink3:#22344F; --line-dark:#2C4060;
+  --text:#0E1B2E; --soft:#55627A; --mute:#97A2B4; --rule:#E2E8F0;
+  --on-ink:#F3F6FB; --on-ink2:#9DABC2;
+  --hot:#2563EB; --hotD:#1D4FC4; --hotT:#EAF1FF;
+  --bad:#DC2626; --badD:#B91C1C; --badT:#FEE2E2;
+  --go:#0F9D6E; --goT:#E3F6EF; --goD:#0B7352;
+  --font:"Heebo","Arial Hebrew","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--stage);color:var(--text);font-family:var(--font);font-size:15px;-webkit-font-smoothing:antialiased;overflow:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:2px;border-radius:10px}
+.tab{font-variant-numeric:tabular-nums}
+
+/* stage */
+.stage{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;direction:rtl;padding-block:12px}
+.switch-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;max-width:100%}
+.switch-bar .ttl{font-weight:800;font-size:15px;margin-left:10px;letter-spacing:-.01em}
+.switch-bar button.scr{display:flex;align-items:center;gap:8px;padding:7px 14px 7px 12px;border-radius:99px;background:var(--white);font-size:13.5px;font-weight:600;color:var(--soft);box-shadow:0 1px 2px rgba(18,19,22,.08)}
+.switch-bar button.scr b{display:grid;place-items:center;min-width:24px;height:24px;border-radius:12px;background:var(--zone);color:var(--text);font-size:12.5px;font-weight:800}
+.switch-bar button.scr[aria-current="true"]{background:var(--ink);color:var(--on-ink)}
+.switch-bar button.scr[aria-current="true"] b{background:var(--hot);color:#fff}
+.switch-bar .tool{padding:7px 12px;border-radius:99px;font-size:13px;font-weight:600;color:var(--soft);border:1.5px solid #CFCCC6}
+.wrap{position:relative;flex:none}
+.device{position:absolute;top:0;right:0;width:1204px;height:844px;transform-origin:top right;border-radius:46px;padding:12px;background:var(--ink);box-shadow:0 30px 70px rgba(18,19,22,.28)}
+.screen{position:relative;width:1180px;height:820px;border-radius:36px;overflow:hidden;background:var(--white);direction:rtl;isolation:isolate}
+body.kiosk .switch-bar{display:none}
+body.kiosk .stage{padding:0}
+body.kiosk .device{padding:0;background:none;box-shadow:none;border-radius:0;width:1180px;height:820px}
+body.kiosk .screen{border-radius:0}
+body.kiosk .exitk{display:block}
+.exitk{display:none;position:fixed;top:max(10px,env(safe-area-inset-top,0px));left:max(10px,env(safe-area-inset-left,0px));z-index:99;padding:6px 12px;border-radius:99px;background:var(--ink);color:var(--on-ink);font-size:12px;font-weight:600}
+
+/* floor */
+.floor{position:absolute;inset:0;background:var(--floor)}
+.zone{position:absolute;background:var(--zone);border-radius:18px;transition:opacity .3s,background .3s}
+.zone.off{opacity:.35}
+.zone.on{background:#E3EBF6}
+.wall{position:absolute;border:4px solid var(--ink);border-radius:18px;pointer-events:none}
+.gap{position:absolute;background:var(--floor)}
+.zl{position:absolute;font-size:13px;font-weight:700;color:var(--soft)}
+.mark{position:absolute;font-size:12px;font-weight:700;color:var(--text);background:var(--floor);padding:0 10px}
+.barc{position:absolute;border-radius:10px;background:var(--ink3)}
+.stool{position:absolute;width:15px;height:15px;border-radius:50%;border:2px solid #BFBCB5;background:var(--white)}
+
+/* tables */
+.tbl{position:absolute;transform:translate(-50%,-50%);transition:opacity .3s}
+.chair{position:absolute;border-radius:4px;background:var(--white);border:2px solid #C9C6BF;transition:background .3s}
+.chair.r{border-radius:50%}
+.chair.on{background:var(--ink);border-color:var(--ink)}
+.tbl .top{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--white);border:2px solid var(--ink);transition:transform .3s cubic-bezier(.2,.9,.3,1.2),background .25s,color .25s}
+.tbl.round .top{border-radius:50%}
+.tbl:not(.round) .top{border-radius:14px}
+.tbl .lbl{font-size:10.5px;font-weight:600;color:var(--mute);line-height:1}
+.tbl .num{font-size:38px;font-weight:900;line-height:.95;letter-spacing:-.04em}
+.tbl .gst{font-size:11.5px;font-weight:600;color:var(--soft);line-height:1.15;margin-top:2px}
+.tbl button.hit{position:absolute;inset:-24px;border-radius:20px;z-index:3}
+.tbl:hover .top{transform:scale(1.04)}
+.tbl.need .top{border-color:var(--hot);border-width:3px;background:var(--hotT)}
+.tbl.ready .top{border-color:var(--go);border-width:3px;background:var(--goT)}
+.tbl.out .top{border-color:var(--bad);border-width:3px;background:var(--badT)}
+.tbl.sel .top{background:var(--ink);border-color:var(--ink);color:var(--on-ink);transform:scale(1.1)}
+.tbl.sel .lbl,.tbl.sel .gst{color:var(--on-ink2)}
+.tbl.free .top{border:2px dashed #B9B6AF;background:transparent}
+.tbl.free .num{color:var(--soft)}
+.tbl.other .top{border-color:#CFCCC6;color:#B5B2AB}
+.tbl.other .lbl,.tbl.other .gst{color:#B5B2AB}
+.tbl.other .chair{opacity:.5}
+.tbl.dim{opacity:.25}
+.tbl.ready .top::after{content:"";position:absolute;inset:-9px;border-radius:inherit;border:2px solid var(--go);opacity:0;animation:pulse 1.9s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.95);opacity:.9}100%{transform:scale(1.22);opacity:0}}
+.tst{position:absolute;left:50%;transform:translateX(-50%);z-index:2;white-space:nowrap;display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;font-size:12.5px;font-weight:700;background:var(--white);color:var(--text);box-shadow:0 1px 2px rgba(18,19,22,.1),0 0 0 1px var(--rule)}
+.tst.need{background:var(--hot);color:#fff;box-shadow:none}
+.tst.out{background:var(--bad);color:#fff;box-shadow:none}
+.tst.ready{background:var(--go);color:#fff;box-shadow:none}
+.tst.quiet{background:none;box-shadow:none;color:var(--mute);font-weight:600}
+.tst svg{opacity:.75}
+
+/* header + footer on the map */
+.sbar{position:absolute;top:0;inset-inline:0;height:26px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:13px;font-weight:700;z-index:30;direction:ltr}
+.head{position:absolute;top:26px;inset-inline:0;height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:20}
+.brand{display:flex;align-items:center;gap:14px}
+.mono{width:46px;height:46px;border-radius:14px;background:var(--ink);color:var(--on-ink);display:grid;place-items:center;font-weight:900;font-size:15px;letter-spacing:.02em;position:relative}
+.mono{background:none}.mono svg{display:block}
+.switch-bar .ttl{display:flex;align-items:center;gap:8px}
+.dic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--b);color:var(--ink);margin-bottom:6px}
+.dish.out .dic{filter:grayscale(1);opacity:.55}
+.flag{position:absolute;top:-7px;right:-7px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2.5px solid #fff;z-index:2}
+.flag.al{background:#F5B83D;color:var(--ink)}
+.flag.rg{background:var(--ink);color:#F5B83D}
+.allergy{margin-top:12px;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:#3B2E14;color:#F7C77E}
+.allergy b{display:block;font-size:14.5px;font-weight:800}
+.allergy span{font-size:13px;color:#D9C9A3}
+.allergy.reg{background:var(--ink2);color:var(--on-ink)}
+.allergy.reg span{color:var(--on-ink2)}
+.next{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;border-radius:14px;background:var(--hotT);color:var(--hotD);font-weight:600;font-size:13.5px;transition:transform .2s}
+.next:hover{transform:translateY(-1px)}
+.next .nl{font-size:11.5px;font-weight:800;background:var(--hot);color:#fff;padding:3px 8px;border-radius:7px}
+.next .nn{font-weight:900;color:var(--ink);font-size:15px}
+.next .nm2{color:var(--soft);font-weight:500}
+.thint2{position:absolute;font-size:12px;color:var(--mute);font-weight:500;display:flex;gap:5px;align-items:center}
+.fly{position:absolute;left:0;top:0;width:42px;height:30px;border-radius:9px;background:var(--hot);color:#fff;display:grid;place-items:center;z-index:24;box-shadow:0 8px 20px rgba(37,99,235,.5);animation:fly 1.15s cubic-bezier(.5,0,.3,1) forwards;pointer-events:none}
+@keyframes fly{0%{transform:translate(var(--fx),var(--fy)) scale(.6);opacity:0}18%{opacity:1;transform:translate(var(--fx),calc(var(--fy) - 34px)) scale(1)}100%{transform:translate(436px,104px) scale(.45);opacity:0}}
+.brand h2{margin:0;font-size:27px;font-weight:900;letter-spacing:-.03em;line-height:1}
+.brand small{display:block;color:var(--soft);font-size:13px;font-weight:500;margin-top:3px}
+.zones{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--white);box-shadow:0 0 0 1px var(--rule)}
+.zones button{padding:7px 16px;border-radius:9px;font-size:14px;font-weight:700;color:var(--soft)}
+.zones button.on{background:var(--ink);color:var(--on-ink)}
+.acts{display:flex;gap:10px;align-items:center}
+.iconbtn{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--white);box-shadow:0 0 0 1px var(--rule)}
+.badge{position:absolute;top:-2px;left:-2px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--bad);color:#fff;font-size:11.5px;font-weight:900;display:grid;place-items:center;border:2px solid var(--floor)}
+.avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;background:var(--ink);color:var(--on-ink)}
+.foot{position:absolute;bottom:18px;right:28px;left:28px;height:62px;display:flex;align-items:center;justify-content:space-between;z-index:20;padding:0 8px 0 22px;border-radius:20px;background:var(--white);box-shadow:0 0 0 1px var(--rule),0 10px 30px rgba(18,19,22,.07);transition:left .4s cubic-bezier(.2,.8,.2,1)}
+.foot.shift{left:484px}
+.stats{display:flex;gap:24px;align-items:center}
+.stat{display:flex;align-items:baseline;gap:7px;font-size:13.5px;font-weight:600;color:var(--soft)}
+.stat b{font-size:24px;font-weight:900;color:var(--text);letter-spacing:-.02em}
+.stat.hotx b{color:var(--hotD)}
+.stat.gox b{color:var(--go)}
+.thint{font-size:12.5px;color:var(--mute);font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;border-radius:14px;font-weight:800;font-size:15.5px}
+.btn.ink{background:var(--ink);color:var(--on-ink)}
+.btn.ink:hover{background:var(--ink3)}
+.btn.hot{background:var(--hot);color:#fff}
+.btn.hot:hover{filter:brightness(1.05)}
+.btn.line{background:transparent;color:var(--on-ink);box-shadow:inset 0 0 0 1.5px var(--line-dark)}
+.btn.sm{padding:10px 16px;font-size:14.5px;border-radius:12px}
+.btn[disabled]{opacity:.35;cursor:default}
+svg{flex:none}
+
+/* ink panel */
+.panel{position:absolute;top:20px;right:20px;bottom:20px;width:450px;z-index:25;display:flex;flex-direction:column;border-radius:30px;background:var(--ink);color:var(--on-ink);box-shadow:0 30px 60px rgba(18,19,22,.35)}
+.panel.enter{animation:slideIn .45s cubic-bezier(.2,.85,.2,1)}
+@keyframes slideIn{from{transform:translateX(60px);opacity:0}}
+.phead{padding:26px 26px 6px;display:flex;justify-content:space-between;align-items:flex-start}
+.tno .t1{font-size:15px;font-weight:600;color:var(--on-ink2)}
+.tno .t2{font-size:96px;font-weight:900;line-height:.85;letter-spacing:-.05em;margin-top:6px}
+.tno .t3{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:13.5px;color:var(--on-ink2);font-weight:500}
+.tno .t3 b{color:var(--on-ink);font-weight:700}
+.close{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--ink3);color:var(--on-ink)}
+.statusline{margin:16px 26px 4px;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:16px;background:var(--ink2);font-weight:700}
+.statusline.need{background:var(--hot);color:#fff}
+.statusline.out{background:var(--bad);color:#fff}
+.statusline.ready{background:var(--go);color:#fff}
+.statusline span{font-size:13px;font-weight:600;opacity:.75}
+.journey{display:flex;gap:6px;margin:14px 26px 6px}
+.journey div{flex:1;display:flex;flex-direction:column;gap:7px;font-size:11.5px;font-weight:600;color:#6E727B}
+.journey i{height:4px;border-radius:2px;background:var(--line-dark)}
+.journey .on{color:var(--on-ink2)}.journey .on i{background:var(--on-ink2)}
+.journey .now{color:var(--on-ink)}.journey .now i{background:var(--hot)}
+.pbody{flex:1;min-height:0;overflow-y:auto;padding:6px 26px 14px;display:flex;flex-direction:column;scrollbar-width:thin;scrollbar-color:var(--line-dark) transparent}
+.pbody>*{flex:none}
+.sh{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;color:var(--on-ink2);padding:18px 0 6px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line-dark)}
+.row .nm{font-size:15.5px;font-weight:600;color:var(--on-ink)}
+.row .nt{font-size:12.5px;color:var(--on-ink2);margin-top:2px}
+.row .nt.o{color:#F7C77E;font-weight:600}
+.row .r{display:flex;gap:12px;align-items:center;flex:none}
+.st{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:7px;white-space:nowrap;background:var(--ink3);color:var(--on-ink2)}
+.st.prep{color:var(--on-ink);background:var(--ink3);box-shadow:inset 0 0 0 1px #575B64}
+.st.need{background:#17305E;color:#A9C4FF}
+.st.ready{background:var(--go);color:#fff}
+.st.out{background:var(--bad);color:#fff}
+.act{font-size:13.5px;font-weight:800;color:#86ABFF}
+.act:hover{text-decoration:underline;text-underline-offset:4px}
+.waitbox{margin-top:4px;border-radius:16px;background:#132A52;box-shadow:inset 0 0 0 1px #2E4F8A;padding:2px 16px}
+.waitbox .row{border-bottom-color:#244373}
+.waitbox .row:last-child{border-bottom:0}
+.alertbox{margin-top:12px;padding:14px 16px;border-radius:16px;background:var(--bad);color:#fff;display:flex;gap:12px;align-items:flex-start}
+.alertbox b{display:block;font-size:15.5px;font-weight:800}
+.alertbox span{font-size:13.5px;font-weight:500}
+.pfoot{padding:14px 26px 24px;display:flex;gap:10px}
+.pfoot .hot{flex:1}
+.empty{margin-top:14px;padding:26px 18px;text-align:center;line-height:1.6;border-radius:18px;background:var(--ink2);color:var(--on-ink2)}
+.empty strong{display:block;color:var(--on-ink);font-size:20px;font-weight:800;margin-bottom:4px}
+
+/* menu */
+.menuv{position:absolute;inset:0;background:var(--white);display:flex}
+.menuv.enter{animation:fadeIn .35s ease-out}
+@keyframes fadeIn{from{opacity:0}}
+.mmain{flex:1;min-width:0;display:flex;flex-direction:column;padding:40px 30px 0 30px}
+.mtop{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.back{display:flex;align-items:center;gap:4px;font-size:15px;font-weight:700;color:var(--soft);margin-bottom:6px}
+.mtop h3{margin:0;font-size:40px;font-weight:900;letter-spacing:-.04em;line-height:1}
+.mtop p{margin:6px 0 0;color:var(--soft);font-size:14px;font-weight:500}
+.cats{display:flex;gap:22px;margin-top:22px;border-bottom:2px solid var(--rule)}
+.cats button{font-size:17px;font-weight:800;color:#B3B0A9;padding:10px 0 12px;border-bottom:3px solid transparent;margin-bottom:-2px;letter-spacing:-.01em}
+.cats button.on{color:var(--text);border-bottom-color:var(--hot)}
+.dishes{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:20px 0 24px;align-content:start}
+.dish{position:relative;text-align:right;border-radius:20px;padding:18px;min-height:156px;display:flex;flex-direction:column;gap:5px;background:var(--floor);box-shadow:inset 0 0 0 1px var(--rule);transition:box-shadow .2s,background .2s}
+.dish:hover:not([disabled]){background:var(--white);box-shadow:inset 0 0 0 2px var(--ink)}
+.dish .dn{font-size:16.5px;font-weight:800;line-height:1.3;letter-spacing:-.01em;padding-left:34px}
+.dish .dd{font-size:13px;color:var(--soft);line-height:1.45}
+.dish .dp{margin-top:auto;padding-top:8px;display:flex;justify-content:space-between;align-items:flex-end}
+.dish .dp b{font-size:26px;font-weight:900;letter-spacing:-.03em;line-height:1}
+.dish .dp b small{font-size:15px;font-weight:700;margin-left:2px}
+.plus{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--on-ink)}
+.dish.in{background:var(--white);box-shadow:inset 0 0 0 2px var(--ink)}
+.qty{position:absolute;top:14px;left:14px;min-width:28px;height:28px;padding:0 8px;border-radius:14px;background:var(--hot);color:#fff;font-size:13px;font-weight:900;display:grid;place-items:center}
+.dish.out{cursor:not-allowed;background:repeating-linear-gradient(-45deg,#F6F5F2 0 12px,#EFEEEA 12px 24px);box-shadow:none}
+.dish.out .dn{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--bad);text-decoration-thickness:2px}
+.dish.out .dd,.dish.out .dp b{color:var(--mute)}
+.oos{font-size:12.5px;font-weight:800;color:#fff;background:var(--bad);padding:4px 9px;border-radius:7px}
+.cart{width:380px;flex:none;display:flex;flex-direction:column;background:var(--ink);color:var(--on-ink);padding-top:30px}
+.cart .ch{padding:12px 24px 4px}
+.cart .ch .t1{font-size:14px;color:var(--on-ink2);font-weight:600}
+.cart .ch .t2{font-size:30px;font-weight:900;letter-spacing:-.03em}
+.citems{flex:1;overflow-y:auto;padding:0 24px;scrollbar-width:thin;scrollbar-color:var(--line-dark) transparent}
+.cgrp{font-size:12.5px;font-weight:700;color:var(--on-ink2);margin:16px 0 2px}
+.citem{padding:11px 0;border-bottom:1px solid var(--line-dark)}
+.citem .l1{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:right}
+.citem .l1 b{font-weight:600;font-size:15px}
+.citem .l1 span{color:var(--on-ink2);font-size:14px;font-weight:600}
+.notes{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.notes button{padding:6px 11px;border-radius:9px;font-size:13px;font-weight:600;background:var(--ink3);color:var(--on-ink2)}
+.notes button.on{background:var(--hot);color:#fff}
+.notes .rm{background:transparent;box-shadow:inset 0 0 0 1px var(--line-dark);color:#FF8F80}
+.ntag{display:inline-block;margin:6px 0 0 4px;padding:2px 9px;border-radius:7px;font-size:12px;font-weight:700;background:#3B2E14;color:#F7C77E}
+.cfoot{padding:16px 24px 24px;display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line-dark)}
+.tot{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:600;color:var(--on-ink2)}
+.tot b{font-size:34px;font-weight:900;color:var(--on-ink);letter-spacing:-.03em}
+.cempty{text-align:center;color:var(--on-ink2);padding:40px 6px;line-height:1.6}
+
+/* sheets */
+.scrim{position:absolute;inset:0;background:rgba(18,19,22,.45);z-index:40;display:grid;place-items:center}
+.scrim.enter{animation:fadeIn .2s}
+.sheet{width:620px;max-height:784px;border-radius:30px;background:var(--white);box-shadow:0 40px 90px rgba(18,19,22,.4);display:flex;flex-direction:column;overflow:hidden}
+.scrim.enter .sheet{animation:pop .4s cubic-bezier(.2,.85,.2,1)}
+@keyframes pop{from{transform:translateY(30px) scale(.98);opacity:0}}
+.snav{display:flex;justify-content:space-between;align-items:flex-start;padding:26px 28px 10px}
+.snav .t1{font-size:14px;color:var(--soft);font-weight:600}
+.snav h4{margin:2px 0 0;font-size:32px;font-weight:900;letter-spacing:-.035em;line-height:1.05}
+.snav .link{font-size:15px;font-weight:700;color:var(--soft);padding-top:4px}
+.sbody{overflow-y:auto;padding:4px 28px 8px;display:flex;flex-direction:column}
+.lab{font-size:13px;font-weight:700;color:var(--soft);padding:16px 0 4px}
+.lrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule);width:100%;text-align:right}
+.lrow .nm{font-size:15.5px;font-weight:600}
+.lrow .nt{font-size:12.5px;color:var(--soft)}
+.lrow .pr{font-weight:700;color:var(--soft)}
+.ntag2{display:inline-block;margin-top:5px;padding:2px 9px;border-radius:7px;font-size:12px;font-weight:700;background:#FFF4DE;color:#8A5A00}
+.callout{display:flex;gap:12px;align-items:flex-start;padding:15px 18px;border-radius:18px;margin-top:14px}
+.callout b{display:block;font-size:16px;font-weight:800}
+.callout span{font-size:14px;line-height:1.5}
+.callout.hot{background:var(--bad);color:#fff}
+.callout.ink{background:var(--ink);color:var(--on-ink)}
+.callout.ink span{color:var(--on-ink2)}
+.callout.go{background:var(--goT);color:var(--goD)}
+.callout.go span{color:var(--soft)}
+.opt{display:flex;justify-content:space-between;align-items:center;padding:14px 0;width:100%;text-align:right;border-bottom:1px solid var(--rule)}
+.radio{width:22px;height:22px;border-radius:50%;border:2px solid #C9C6BF;flex:none;transition:border .15s}
+.opt.on .radio{border:7px solid var(--ink)}
+.opt .ol{display:flex;gap:12px;align-items:center;font-size:16px;font-weight:500}
+.opt.on .ol{font-weight:800}
+.opt .op{font-weight:700;color:var(--soft)}
+.chips2{display:flex;flex-wrap:wrap;gap:8px}
+.chips2 button{padding:8px 13px;border-radius:10px;font-size:14px;font-weight:600;background:var(--floor);box-shadow:inset 0 0 0 1px var(--rule);color:var(--text)}
+.chips2 button.on{background:var(--ink);color:var(--on-ink);box-shadow:none}
+.tg{width:50px;height:30px;border-radius:99px;background:#D8D5CF;position:relative;transition:background .2s;flex:none}
+.tg::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.tg.on{background:var(--ink)}.tg.on::after{transform:translateX(-20px)}
+.stot{display:flex;justify-content:space-between;align-items:baseline;padding:18px 0 6px;color:var(--soft);font-weight:600}
+.stot b{font-size:34px;font-weight:900;color:var(--text);letter-spacing:-.03em}
+.sfoot{padding:14px 28px 26px;display:flex;flex-direction:column;gap:8px}
+.sfoot .btn{width:100%;padding:17px;font-size:16.5px}
+.danger{color:var(--badD);font-size:15px;font-weight:700;padding:8px;text-align:center}
+
+/* banners, drop, toast */
+.banners{position:absolute;top:34px;left:50%;transform:translateX(-50%);width:620px;z-index:60;display:flex;flex-direction:column;gap:10px}
+.banner{display:flex;align-items:center;gap:14px;padding:14px 14px 14px 16px;border-radius:24px;background:var(--ink);color:var(--on-ink);box-shadow:0 22px 50px rgba(18,19,22,.35);animation:drop .55s cubic-bezier(.2,.9,.25,1.15)}
+@keyframes drop{from{transform:translateY(-70px);opacity:0}}
+.banner .bi{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none}
+.banner .bi.go{background:var(--go);color:#fff}.banner .bi.hot{background:var(--bad);color:#fff}
+.banner .bt{flex:1;min-width:0}
+.banner .bt small{color:var(--on-ink2);font-size:12px;font-weight:600}
+.banner .bt b{display:block;font-size:16px;font-weight:800}
+.banner .bt span{font-size:13.5px;color:var(--on-ink2)}
+.bx{color:var(--on-ink2);padding:6px}
+.drop{position:absolute;top:100px;left:28px;width:400px;border-radius:24px;z-index:45;padding:18px 20px 10px;background:var(--ink);color:var(--on-ink);box-shadow:0 30px 60px rgba(18,19,22,.35);animation:pop .3s ease-out}
+.drop h4{margin:0 0 6px;font-size:22px;font-weight:900;letter-spacing:-.02em}
+.note{display:flex;gap:12px;align-items:center;padding:12px 0;text-align:right;width:100%;border-bottom:1px solid var(--line-dark)}
+.note:last-child{border-bottom:0}
+.note i{width:10px;height:10px;border-radius:50%;flex:none}
+.note b{display:block;font-size:15px;font-weight:700}
+.note span{font-size:13px;color:var(--on-ink2)}
+.toast{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);z-index:70;padding:12px 20px;border-radius:14px;font-weight:700;font-size:14.5px;background:var(--ink);color:var(--on-ink);display:flex;align-items:center;gap:9px;box-shadow:0 14px 34px rgba(18,19,22,.3);animation:pop .3s ease-out}
+.toast svg{color:var(--hot)}
+
+.menuv .sbar span:first-child{color:var(--on-ink)}
+@keyframes popin{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}}
+.tbl.boot{animation:popin .55s cubic-bezier(.2,.9,.3,1.35) both}
+@keyframes rowin{from{opacity:0;transform:translateX(22px)}}
+.stagger>*{animation:rowin .42s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.98)}}
+.dishes.stagger>*{animation:rise .42s cubic-bezier(.2,.8,.2,1) both}
+@keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.05)}100%{transform:scale(1)}}
+.dish.bump{animation:bump .4s cubic-bezier(.3,1.5,.5,1)}
+.dish.bump .qty{animation:bump .4s .05s}
+.citem.slidein{animation:rowin .4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ring{0%,100%{transform:rotate(0)}15%{transform:rotate(20deg)}30%{transform:rotate(-16deg)}45%{transform:rotate(11deg)}60%{transform:rotate(-7deg)}75%{transform:rotate(3deg)}}
+.iconbtn.ring svg{animation:ring .9s ease-in-out;transform-origin:50% 10%}
+.iconbtn.ring .badge{animation:bump .5s .2s}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 transparent}40%{background:var(--hotT);color:var(--hotD);box-shadow:0 0 0 7px var(--hotT);border-radius:8px}}
+.mark.glow{animation:glow 1.4s .85s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tst.prep svg{animation:spin 5s linear infinite}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ===== devices row + modes ===== */
+.devices{display:flex;direction:ltr;align-items:center;gap:28px}
+body[data-mode="waiter"] #kwrap,body[data-mode="kitchen"] #wrap{display:none}
+.kdev{width:1944px;height:1104px;border-radius:30px;background:var(--ink)}
+.kscreen{width:1920px;height:1080px;border-radius:20px;background:#F1F5F9;color:#0E1B2E}
+body.kiosk .kdev{width:1920px;height:1080px}
+.switch-bar{flex-wrap:nowrap}
+.switch-bar button.scr{padding:7px 12px 7px 10px}
+.mode{display:flex;background:var(--white);border-radius:99px;padding:3px;box-shadow:0 1px 2px rgba(18,19,22,.08);margin-left:6px}
+.mode button{padding:6px 14px;border-radius:99px;font-size:13.5px;font-weight:700;color:var(--soft)}
+.mode button[aria-pressed="true"]{background:var(--hot);color:#fff}
+.bothhint{font-size:13.5px;font-weight:600;color:var(--soft);padding:0 8px}
+
+/* ===== kitchen display (light) ===== */
+.kd{position:absolute;inset:0;display:flex;flex-direction:column;background:#F1F5F9;color:#0E1B2E}
+.khead{height:112px;flex:none;display:flex;align-items:center;gap:30px;padding:0 32px;background:#fff;border-bottom:1px solid #E2E8F0}
+.kbrand{display:flex;align-items:center;gap:14px}
+.kbrand h2{font-size:36px;font-weight:900;margin:0;letter-spacing:-.02em;line-height:1}
+.kbrand small{display:block;font-size:15px;color:#5B6B82;font-weight:500;margin-top:6px}
+.kflt{display:flex;background:#EEF2F7;border-radius:16px;padding:5px;gap:4px}
+.kflt button{padding:12px 22px;border-radius:12px;font-size:19px;font-weight:700;color:#5B6B82;transition:background .2s,color .2s}
+.kflt button.on{background:#0E1B2E;color:#fff}
+.kstats{display:flex;gap:30px;margin-inline-start:auto}
+.kstat{display:flex;align-items:baseline;gap:8px;font-size:17px;color:#5B6B82;font-weight:600}
+.kstat b{font-size:36px;font-weight:900;color:#0E1B2E}
+.kstat.g b{color:#0F9D6E}
+.kacts{display:flex;gap:12px;align-items:center}
+.kbtn{display:inline-flex;align-items:center;gap:10px;height:58px;padding:0 22px;border-radius:16px;background:#EEF2F7;color:#0E1B2E;font-size:19px;font-weight:700}
+.kbtn b{background:#0F9D6E;color:#fff;border-radius:10px;padding:2px 10px;font-size:17px}
+.kbtn.red{background:#FEF2F2;color:#B91C1C;box-shadow:inset 0 0 0 1.5px #FCA5A5}
+.kbtn b.r{background:#DC2626;color:#fff}
+.kbtn.wide{width:100%;justify-content:center;margin-top:20px;background:#2563EB;color:#fff;font-size:20px}
+.kclock{font-size:30px;font-weight:800;color:#5B6B82;margin-inline-start:10px}
+.kboard{flex:1;min-height:0;overflow:auto;display:grid;grid-auto-rows:max-content;align-content:start;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;padding:22px 28px 28px;align-items:start}
+.kboard.stagger>*{animation:kin .5s cubic-bezier(.2,.8,.2,1) both}
+.tk{position:relative;background:#fff;border-radius:20px;overflow:hidden;box-shadow:inset 0 6px 0 var(--u),0 0 0 1px #E2E8F0,0 2px 6px rgba(14,27,46,.05)}
+.tk.new{box-shadow:inset 0 6px 0 var(--u),0 0 0 2px #2563EB,0 6px 18px rgba(37,99,235,.14);animation:kin .5s cubic-bezier(.2,.8,.2,1)}
+.tk.chg{box-shadow:inset 0 6px 0 var(--u),0 0 0 3px #3B82F6;animation:kpulse 1.6s ease-in-out infinite}
+.tkh{display:flex;justify-content:space-between;align-items:flex-start;width:100%;padding:24px 20px 12px;text-align:right;color:inherit;border-radius:20px 20px 0 0}
+.tkh:hover{background:#F8FAFC}
+.tn{display:flex;align-items:baseline;gap:8px;font-size:60px;font-weight:900;line-height:.9;letter-spacing:-.03em}
+.tn small{font-size:17px;font-weight:600;color:#5B6B82;letter-spacing:0}
+.tw{display:block;font-size:15.5px;color:#5B6B82;font-weight:500;margin-top:10px}
+.tt{font-size:42px;font-weight:900;color:var(--u);line-height:1;display:flex;align-items:baseline;gap:4px}
+.tt small{font-size:15px;font-weight:700}
+.tkbadge{display:inline-block;margin:0 20px 12px;padding:5px 12px;border-radius:9px;background:#2563EB;color:#fff;font-size:15px;font-weight:800}
+.tkbadge.blue{background:#DBEAFE;color:#1D4ED8}
+.tkal{display:flex;align-items:center;gap:10px;margin:0 14px 10px;padding:11px 14px;border-radius:12px;background:#DC2626;color:#fff;font-size:18px;font-weight:800}
+.tkal.big{font-size:21px;margin:0 0 16px;padding:16px 18px}
+.tkb{padding:0 14px 16px}
+.tkc{display:flex;justify-content:space-between;align-items:center;padding:12px 6px 6px;font-size:15px;font-weight:700;color:#5B6B82;border-top:1px solid #E2E8F0;margin-top:6px}
+.tkb>.tkc:first-child,.kmb>.tkc:first-child{border-top:0;margin-top:0}
+.tkc.big{font-size:18px;padding:18px 4px 10px}
+.kmini{font-size:14.5px;font-weight:700;color:#0F9D6E;padding:6px 10px;border-radius:9px;background:#E7F6EF}
+.ki{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 8px;border-radius:12px}
+.kn{font-size:21px;font-weight:700;line-height:1.25}
+.kno{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:7px;background:#FCE9C8;color:#7A4A00;font-size:15px;font-weight:800}
+.kt{font-size:14px;color:#5B6B82;margin-top:4px}
+.kchg{margin-top:6px;font-size:15.5px;color:#1D4ED8;line-height:1.4}
+.kchg s{color:#94A3B8}
+.kchg b{color:#0E1B2E}
+.khold{margin:6px 8px 4px;padding:10px 12px;border-radius:12px;border:1.5px dashed #CBD5E1;color:#5B6B82;font-size:15.5px;line-height:1.45}
+.khold b{display:block;color:#334155;font-size:15px;margin-bottom:2px}
+.kmodal .khold{font-size:18px}
+.ki.done .kn{color:#94A3B8}
+.ki.flashy{background:#EFF6FF}
+.kb{flex:none;display:inline-flex;align-items:center;gap:6px;height:48px;padding:0 18px;border-radius:13px;font-size:18px;font-weight:800;white-space:nowrap;transition:transform .12s}
+.kb:active{transform:scale(.95)}
+.kb.start{background:#0E1B2E;color:#fff}
+.kb.ready{background:#0F9D6E;color:#fff}
+.kb.seen{background:#2563EB;color:#fff;animation:kbeat 1.4s ease-in-out infinite}
+.kb.onpass{background:#E7F6EF;color:#0F9D6E;height:40px;font-size:16px}
+.kb.out{background:#DC2626;color:#fff;height:40px}
+.kmodal .kb{height:56px;font-size:20px;padding:0 24px}
+.kmodal .kb.onpass,.kmodal .kb.out{height:44px;font-size:17px}
+.kmodal .kn{font-size:25px}
+.kmodal .ki{padding:14px 10px}
+.kempty{grid-column:1/-1;text-align:center;padding:160px 0;color:#5B6B82;font-size:24px;font-weight:600}
+.kscrim{position:absolute;inset:0;background:rgba(14,27,46,.32);display:grid;place-items:center;animation:fadeIn .2s}
+.kmodal{width:780px;max-height:940px;display:flex;flex-direction:column;background:#fff;border-radius:28px;box-shadow:0 40px 100px rgba(14,27,46,.25);animation:kpop .34s cubic-bezier(.2,.9,.25,1.05)}
+.kmodal.wide{width:1260px}
+.kmh{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding:30px 34px 22px;border-bottom:1px solid #E2E8F0;flex:none}
+.kmh h3{margin:0;font-size:40px;font-weight:900;letter-spacing:-.02em;line-height:1.05}
+.kmh p{margin:10px 0 0;font-size:18px;color:#5B6B82;max-width:62ch;line-height:1.45}
+.kx{width:52px;height:52px;border-radius:16px;background:#EEF2F7;display:grid;place-items:center;color:#0E1B2E;flex:none}
+.kmb{overflow:auto;padding:20px 34px 32px;min-height:0}
+.k86c{font-size:17px;font-weight:800;color:#5B6B82;margin:22px 0 10px}
+.kmb>.k86c:first-child{margin-top:0}
+.k86{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.k86 button{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 18px;border-radius:16px;background:#F8FAFC;box-shadow:inset 0 0 0 1px #E2E8F0;text-align:right;color:#0E1B2E;font-size:19px;font-weight:700;transition:background .2s}
+.k86 button small{display:block;font-size:14px;font-weight:600;color:#0F9D6E;margin-top:3px}
+.k86 button.off{background:#FEF2F2;box-shadow:inset 0 0 0 2px #DC2626}
+.k86 button.off small{color:#B91C1C}
+.sw{width:58px;height:34px;border-radius:17px;background:#0F9D6E;position:relative;flex:none}
+.sw::after{content:'';position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.off .sw{background:#DC2626}
+.off .sw::after{transform:translateX(-24px);animation:knob .28s cubic-bezier(.3,1.4,.5,1)}
+.kpass{position:absolute;top:112px;bottom:0;left:0;width:580px;background:#fff;border-right:1px solid #E2E8F0;display:flex;flex-direction:column;box-shadow:30px 0 70px rgba(14,27,46,.16);animation:kslide .38s cubic-bezier(.2,.9,.25,1)}
+.pi{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 22px;border-radius:18px;background:#F8FAFC;margin-bottom:12px;box-shadow:inset -6px 0 0 #0F9D6E,inset 0 0 0 1px #E2E8F0;animation:rise .4s both}
+.pt{font-size:28px;font-weight:900}
+.pd{font-size:18px;margin-top:4px;color:#334155;line-height:1.35}
+.ps{display:flex;align-items:center;gap:6px;font-size:15px;color:#0F9D6E;margin-top:8px;font-weight:700}
+.pw{font-size:30px;font-weight:900;color:#0F9D6E;display:flex;flex-direction:column;align-items:center;flex:none}
+.pw small{font-size:13px;color:#5B6B82;font-weight:600}
+.tlax{display:flex;justify-content:space-between;padding:4px 360px 12px 220px;font-size:15px;color:#5B6B82;font-weight:700}
+.tlr{display:grid;grid-template-columns:340px 1fr 200px;gap:20px;align-items:center;padding:16px 0;border-top:1px solid #E2E8F0}
+.tn2{font-size:22px;font-weight:800}
+.tbar{position:relative;height:42px;background:#EEF2F7;border-radius:10px}
+.tbar::after{content:'';position:absolute;left:-2px;top:-10px;bottom:-10px;border-left:3px dashed #0F9D6E}
+.tbar i{position:absolute;top:0;bottom:0;border-radius:10px;background:#CBD5E1;animation:kgrow .7s cubic-bezier(.2,.8,.2,1) both;transform-origin:right}
+.tbar i.now{background:#2563EB}
+.tbar i.on{background:#0F9D6E}
+.tlw{text-align:left}
+.tlin{font-size:20px;font-weight:800;color:#5B6B82}
+.ktoast{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:18px 28px;border-radius:18px;background:#0E1B2E;color:#fff;font-size:21px;font-weight:800;box-shadow:0 20px 50px rgba(14,27,46,.3);animation:ktin .38s cubic-bezier(.2,.9,.3,1.2);white-space:nowrap;z-index:5}
+.ktoast svg{color:#34D399}
+@keyframes kin{from{transform:translateY(-16px);opacity:0}}
+@keyframes kpop{from{transform:translateY(26px) scale(.97);opacity:0}}
+@keyframes kslide{from{transform:translateX(-100%)}}
+@keyframes ktin{from{transform:translate(-50%,30px);opacity:0}}
+@keyframes kgrow{from{transform:scaleX(0)}}
+@keyframes knob{from{transform:translateX(0)}}
+@keyframes kbeat{50%{box-shadow:0 0 0 8px rgba(37,99,235,.2)}}
+@keyframes kpulse{50%{box-shadow:inset 0 6px 0 var(--u),0 0 0 3px #3B82F6,0 0 0 12px rgba(59,130,246,.14)}}
+
+</style>
+</head>
+<body>
+
+<button class="exitk" id="exitk" type="button">יציאה ממסך מלא</button>
+<div class="stage" id="stage">
+  <nav class="switch-bar" id="nav" aria-label="מסכי האב־טיפוס"></nav>
+  <div class="devices" id="devices">
+  <div class="wrap" id="wrap"><div class="device" id="device"><div class="screen" id="screen" aria-live="polite"></div></div></div>
+  <div class="wrap" id="kwrap"><div class="device kdev" id="kdevice"><div class="screen kscreen" id="kscreen" aria-live="polite"></div></div></div>
+  </div>
+</div>
+
+<script>
+(function(){
+// status model. "need" = orange, the only loud colour. ready = green. everything else stays ink/grey.
+const ST={wait:{t:'טרם הזמינו',v:'need'},prep:{t:'במטבח',v:'prep'},ready:{t:'מוכן לאיסוף',v:'ready'},eat:{t:'אוכלים',v:'quiet'},out:{t:'מנה אזלה',v:'out'},hold:{t:'אוכלים ראשונות',v:'quiet'},free:{t:'פנוי',v:'quiet'}};
+const IST={sent:['נשלח',''],rec:['התקבל במטבח',''],prep:['בהכנה','prep'],ready:['מוכן לאיסוף','ready'],served:['הוגש',''],held:['עוד לא נשלח למטבח','need'],bar:['בבר','prep'],out:['אזל','out'],changed:['שונה ונשלח','need']};
+const MENU={
+ 'פתיחים':[['ברוסקטה עגבניות ובזיליקום','לחם מחמצת, שמן זית ושום',42],['פוקאצ׳ה שום ורוזמרין','חמה מהתנור, מלח גס',34],['ארנצ׳יני פטריות','כדורי ריזוטו, איולי כמהין',46],['קרפצ׳יו סלק ועיזים','אגוזי מלך, רוקט וסילאן',48]],
+ 'סלטים':[['סלט קיסר','חסה רומית, פרמזן וקרוטונים',52],['סלט עגבניות ובוראטה','עגבניות שרי, בזיליקום, בלסמי',58],['סלט יווני','פטה, זיתי קלמטה ואורגנו',48]],
+ 'פסטות':[['פטוצ׳יני אלפרדו','שמנת, חמאה ופרמזן',68],['ניוקי ברוטב רוזה','עגבניות ושמנת',64],['רביולי ריקוטה ותרד','חמאת מרווה',72],['ספגטי פומודורו','עגבניות סן מרצאנו ובזיליקום',58],['לזניה ירקות','חצילים, קישואים ובשמל',74]],
+ 'פיצות':[['פיצה מרגריטה','מוצרלה, עגבניות ובזיליקום',62],['ארבע גבינות','גורגונזולה, פרמזן, מוצרלה, ריקוטה',72],['פטריות וטרפל','שמנת כמהין ופטריות יער',76]],
+ 'דגים':[['פילה סלמון בתנור','עשבי תיבול, לימון ותפוחי אדמה',98,1],['דניס שלם על הגריל','שמן זית, עשבים וירקות שורש',112],['פילה לברק בחמאת לימון','על מצע פירה וכרישה',104],['קציצות טונה ברוטב עגבניות','עם פוקאצ׳ה חמה',78],['פילה מוסר ים בצלפים','חמאה, צלפים ויין לבן',118],['פיש אנד צ׳יפס','בלילת בירה, איולי לימון',74]],
+ 'קינוחים':[['טירמיסו','מסקרפונה ואספרסו',42],['פנה קוטה פירות יער','וניל ורוטב פירות',38],['גלידה איטלקית','3 כדורים לבחירה',32]],
+ 'שתייה':[['לימונדה נענע','סחוטה במקום',18],['קולה זירו','פחית',14],['מים מינרליים 1 ל׳','בקבוק',22],['אספרסו','כפול',12],['יין לבן, כוס','סוביניון בלאן',38]]};
+const PRICE={},CAT={};for(const c in MENU)for(const d of MENU[c]){PRICE[d[0]]=d[2];CAT[d[0]]=c;}
+Object.assign(PRICE,{'ברוסקטה ×4':168,'פוקאצ׳ה ×4':136,'לימונדה נענע ×2':36,'לימונדה נענע ×3':54,'מים מינרליים ×2':44});
+const COURSE=c=>({'פתיחים':'s','סלטים':'s','פסטות':'m','פיצות':'m','דגים':'m','קינוחים':'d','שתייה':'k'})[c];
+const CN={s:'ראשונות',m:'עיקריות',d:'קינוחים',k:'שתייה'};
+const CATS={'פתיחים':['#F3EEE6','bowl'],'סלטים':['#E6F4EC','leaf'],'פסטות':['#FBF1DE','wheat'],'פיצות':['#FDECE6','pizza'],'דגים':['#E3ECFB','fish'],'קינוחים':['#F8E9F0','ice'],'שתייה':['#E2F2F6','cup']};
+const logo=s=>`<svg width="${s}" height="${s}" viewBox="0 0 46 46" aria-hidden="true"><rect width="46" height="46" rx="14" fill="#0E1B2E"/><path d="M11 22c3.5-5.5 9-8 14.5-8 5 0 8.5 2.8 10.5 8-2 5.2-5.5 8-10.5 8-5.5 0-11-2.5-14.5-8Z" fill="#F3F6FB"/><path d="M11.5 22 6 17v10Z" fill="#F3F6FB"/><circle cx="30.5" cy="20.5" r="1.7" fill="#0E1B2E"/><path d="M8 36c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2 2.5-2 5-2 2.5 2 5 2" stroke="#3B82F6" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
+function queue(){const q=[];for(const t of S.tables){if(t.other||t.free)continue;if((t.s||[]).some(x=>x.st==='ready'))q.push({n:t.num,p:0,txt:'ראשונות מוכנות, לאסוף מהפס'});const o=(t.m||[]).find(x=>x.st==='out');if(o)q.push({n:t.num,p:1,txt:`${o.n} אזל, להציע תחליף`});if(t.st==='wait')q.push({n:t.num,p:2,m:t.mins,txt:t.ask?'מחכים לחשבון':'מחכים להזמנה'});if(t.st==='hold')q.push({n:t.num,p:2,m:t.mins,txt:'לבדוק אם להוציא עיקריות'});if((t.wait||[]).some(w=>w.act==='בדוק בבר'))q.push({n:t.num,p:3,txt:'שתייה מחכה בבר'});}return q.sort((a,b)=>a.p-b.p||(b.m||0)-(a.m||0));}
+const NOTES=['בלי שום','בלי בצל','רוטב בצד','ללא גלוטן','אלרגיה לאגוזים'];
+
+function freshTables(){return [
+ {num:12,z:'hall',round:1,w:106,h:106,seats:4,x:150,y:286,st:'prep',guests:4,since:'20:55',mins:9,step:2,allergy:'אלרגיה לאגוזים',
+  s:[{n:'ברוסקטה עגבניות ובזיליקום',st:'prep'},{n:'ארנצ׳יני פטריות',st:'prep'}],
+  m:[{n:'פיצה מרגריטה',st:'held'},{n:'פטוצ׳יני אלפרדו',st:'held'},{n:'רביולי ריקוטה ותרד',st:'held',note:'בלי שום'},{n:'פילה לברק בחמאת לימון',st:'held'}],
+  k:[{n:'מים מינרליים 1 ל׳',st:'served'},{n:'לימונדה נענע ×2',st:'served'}],wait:[]},
+ {num:9,z:'hall',w:94,h:94,seats:2,x:338,y:286,st:'wait',guests:2,since:'21:01',mins:3,step:1,s:[],m:[],k:[],wait:[]},
+ {num:7,z:'hall',round:1,w:106,h:106,seats:4,x:518,y:286,st:'prep',guests:3,since:'20:52',mins:14,step:3,
+  s:[{n:'ברוסקטה עגבניות ובזיליקום',st:'served'},{n:'קרפצ׳יו סלק ועיזים',st:'served'}],
+  m:[{n:'פטוצ׳יני אלפרדו',st:'prep',started:3},{n:'ניוקי ברוטב רוזה',st:'prep',note:'רוטב בצד',started:2},{n:'פילה לברק בחמאת לימון',st:'rec'}],
+  k:[{n:'לימונדה נענע ×2',st:'served'},{n:'קולה זירו',st:'bar'},{n:'מים מינרליים 1 ל׳',st:'served'}],
+  wait:[{n:'קולה זירו',d:'נשלחה לבר לפני 5 דק׳ ועוד לא הוגשה',act:'בדוק בבר'},{n:'עוד לחם לשולחן',d:'ביקשו ב־21:02',act:'סמן כהוגש'}]},
+ {num:4,z:'hall',w:152,h:94,seats:4,x:722,y:286,st:'out',guests:4,since:'20:57',mins:6,step:2,
+  s:[{n:'פוקאצ׳ה שום ורוזמרין',st:'prep'},{n:'סלט קיסר',st:'prep'}],
+  m:[{n:'פילה סלמון בתנור',st:'out'},{n:'ניוקי ברוטב רוזה',st:'held'},{n:'פיצה מרגריטה',st:'held'},{n:'דניס שלם על הגריל',st:'held'}],
+  k:[{n:'יין לבן, כוס',st:'served'},{n:'מים מינרליים ×2',st:'served'}],wait:[]},
+ {num:3,z:'hall',w:270,h:98,seats:8,x:222,y:492,st:'hold',guests:8,since:'20:41',mins:18,step:2,tag:'יום הולדת',
+  s:[{n:'ברוסקטה ×4',st:'served'},{n:'פוקאצ׳ה ×4',st:'served'}],
+  m:[{n:'פטוצ׳יני אלפרדו',st:'held'},{n:'פטוצ׳יני אלפרדו',st:'held'},{n:'ארבע גבינות',st:'held'},{n:'ארבע גבינות',st:'held'},{n:'דניס שלם על הגריל',st:'held'},{n:'לזניה ירקות',st:'held'},{n:'ספגטי פומודורו',st:'held',note:'ללא גלוטן'},{n:'פיצה מרגריטה',st:'held'}],
+  k:[{n:'לימונדה נענע ×3',st:'served'}],wait:[{n:'עוגת יום הולדת',d:'להוציא אחרי העיקריות, עם נר',act:'הבנתי'}]},
+ {num:2,z:'hall',w:94,h:94,seats:2,x:480,y:492,st:'eat',guests:2,since:'20:30',mins:32,step:3,regular:1,
+  s:[{n:'סלט עגבניות ובוראטה',st:'served'}],m:[{n:'רביולי ריקוטה ותרד',st:'served'},{n:'פילה מוסר ים בצלפים',st:'served'}],k:[{n:'יין לבן, כוס',st:'served'}],wait:[]},
+ {num:15,z:'hall',w:190,h:94,seats:6,x:692,y:492,st:'eat',guests:6,since:'20:12',mins:4,step:4,
+  s:[{n:'סלט יווני',st:'served'}],m:[{n:'פיצה מרגריטה',st:'served'},{n:'לזניה ירקות',st:'served'}],d:[{n:'טירמיסו',st:'served'}],k:[{n:'אספרסו',st:'served'}],
+  wait:[]},
+ {num:18,z:'hall',round:1,w:100,h:100,seats:4,x:150,y:650,free:1,guests:0,s:[],m:[],k:[],wait:[]},
+ {num:20,z:'hall',w:136,h:88,seats:4,x:420,y:650,other:1,st:'prep',guests:4,mins:11,s:[{n:'סלט קיסר',st:'served'}],m:[{n:'ארבע גבינות',st:'prep',started:4},{n:'פילה מוסר ים בצלפים',st:'prep',started:6},{n:'ספגטי פומודורו',st:'rec',note:'ללא גלוטן'}],k:[],wait:[]},
+ {num:21,z:'hall',round:1,w:96,h:96,seats:4,x:640,y:650,other:1,st:'prep',guests:3,mins:1,s:[{n:'סלט יווני',st:'sent'},{n:'ארנצ׳יני פטריות',st:'sent',note:'רוטב בצד'}],m:[{n:'פיש אנד צ׳יפס',st:'held'}],k:[],wait:[]},
+ {num:31,z:'terrace',round:1,w:84,h:84,seats:2,x:950,y:604,other:1,st:'eat',guests:2},
+ {num:32,z:'terrace',round:1,w:84,h:84,seats:2,x:1072,y:604,free:1,guests:0,seats2:1,s:[],m:[],k:[],wait:[]}];}
+
+let S,cur='map';
+function fresh(){S={tables:freshTables(),sel:null,view:'map',enter:null,sheet:null,drop:false,banners:[],toast:null,menuT:9,cat:'דגים',cart:[],open:-1,hold:true,chg:null,timers:[],zone:'all'};}
+const $=s=>document.querySelector(s);const scr=$('#screen');const T=n=>S.tables.find(t=>t.num===n);
+const ic={bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',chev:'<path d="m9 18 6-6-6-6"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',alert:'<path d="M12 8v5M12 16.5h.01"/><circle cx="12" cy="12" r="9"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',receipt:'<path d="M4 2v20l3-2 3 2 3-2 3 2 3-2 3 2V2l-3 2-3-2-3 2-3-2-3 2Z"/><path d="M8 9h8M8 13h6"/>',
+ fish:'<path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5"/><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/>',
+ pizza:'<path d="M15 11h.01M11 15h.01M16 16h.01"/><path d="m2 16 20 6-6-20A20 20 0 0 0 2 16"/><path d="M5.71 17.11a17.04 17.04 0 0 1 11.4-11.4"/>',
+ leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6"/>',
+ wheat:'<path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/>',
+ bowl:'<path d="M7 21h10"/><path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z"/><path d="M11.38 12a2.4 2.4 0 0 1-.4-4.77 2.4 2.4 0 0 1 3.2-2.77 2.4 2.4 0 0 1 3.47-.63 2.4 2.4 0 0 1 3.37 3.37 2.4 2.4 0 0 1-1.1 3.7"/>',
+ ice:'<path d="m7 11 4.08 10.35a1 1 0 0 0 1.84 0L17 11"/><path d="M17 7A5 5 0 0 0 7 7"/><path d="M17 7a2 2 0 0 1 0 4H7a2 2 0 0 1 0-4"/>',
+ cup:'<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2M10 2v2M14 2v2"/>',
+ star:'<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>',
+ nut:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>'};
+const I=(k,s=18,w=2.2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[k]}</svg>`;
+const st=it=>{const [t,c]=IST[it.st];return `<span class="st ${c}">${t}</span>`;};
+const act=(txt,a,extra='')=>`<button class="act" type="button" data-act="${a}" ${extra}>${txt}</button>`;
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[m]);
+const bill=t=>[...(t.s||[]),...(t.m||[]),...(t.d||[]),...(t.k||[])].filter(i=>i.st!=='out').reduce((a,i)=>a+(PRICE[i.n]||0),0);
+const outOf=t=>[...(t.s||[]),...(t.m||[]),...(t.d||[])].find(x=>x.st==='out');
+const live=x=>['sent','rec','prep','changed'].includes(x.st);
+const stText=t=>{if(t.free)return 'פנוי';if(t.other)return 'השולחן של דני';
+ const out=outOf(t);if(out)return `${out.n.split(' ').slice(0,2).join(' ')} אזל, לעדכן לקוח`;
+ if((t.s||[]).some(x=>x.st==='ready'))return 'ראשונות מוכנות, לאסוף';
+ if((t.m||[]).some(x=>x.st==='ready'))return 'עיקריות מוכנות, לאסוף';
+ if(t.st==='wait')return `עוד לא הזמינו, ${t.mins} דק׳`;
+ if((t.s||[]).some(live))return `ראשונות בהכנה, ${t.mins} דק׳`;
+ if((t.m||[]).some(live))return `עיקריות בהכנה, ${t.mins} דק׳`;
+ if((t.m||[]).some(x=>x.st==='held'))return 'אוכלים ראשונות';
+ if((t.d||[]).length)return 'בקינוח';return 'אוכלים עיקריות';};
+
+function renderMap(){
+ const dim=S.sel!=null;const Z=S.zone;
+ const zc=z=>Z==='all'?'':Z===z?'on':'off';
+ let h=`<div class="floor"></div>
+ <div class="zone ${zc('hall')}" style="left:26px;top:120px;width:820px;height:600px"></div>
+ <div class="zone ${zc('bar')}" style="left:866px;top:120px;width:288px;height:316px"></div>
+ <div class="zone ${zc('terrace')}" style="left:866px;top:456px;width:288px;height:264px;background:#EAF0F6"></div>
+ <div class="wall" style="left:26px;top:120px;width:820px;height:600px"></div>
+ <div class="wall" style="left:866px;top:120px;width:288px;height:316px"></div>
+ <span class="gap" style="left:366px;top:117px;width:180px;height:10px"></span>
+ <span class="gap" style="left:396px;top:713px;width:120px;height:10px"></span>
+ <span class="gap" style="left:862px;top:220px;width:10px;height:110px"></span>
+ <span class="mark${S.fly?' glow':''}" style="left:396px;top:111px">מטבח ופס הגשה</span>
+ <span class="mark" style="left:426px;top:709px">כניסה</span>
+ <span class="zl" style="left:774px;top:138px">אולם ראשי</span>
+ <span class="thint2" style="left:46px;top:138px">${I('clock',12)}הדקות על כל שולחן: כמה זמן הוא במצב הנוכחי</span>
+ <span class="zl" style="left:1124px;top:138px">בר</span>
+ <span class="zl" style="left:1100px;top:472px">מרפסת</span>
+ <div class="barc" style="left:1098px;top:170px;width:34px;height:244px"></div>
+ ${[0,1,2,3,4,5].map(i=>`<div class="stool" style="left:1068px;top:${184+i*38}px"></div>`).join('')}`;
+ for(const t of S.tables){
+  const key=t.free?'free':t.st;const sv=ST[key];
+  const inZone=Z==='all'||t.z===Z;
+  const v=t.other||t.free?'':sv.v;
+  const cls=['tbl',t.round?'round':'',t.free?'free':'',t.other?'other':'',v==='need'?'need':'',v==='ready'?'ready':'',v==='out'?'out':'',(dim&&S.sel!==t.num)||!inZone?'dim':'',S.sel===t.num?'sel':'',S.boot?'boot':''].join(' ');
+  let ch='';let n=0;
+  if(t.round){const r=t.w/2+14;for(let i=0;i<t.seats;i++){const a=Math.PI*2*i/t.seats-Math.PI/2;ch+=`<span class="chair r${n++<t.guests?' on':''}" style="width:18px;height:18px;left:${t.w/2+r*Math.cos(a)-9}px;top:${t.h/2+r*Math.sin(a)-9}px"></span>`;}}
+  else{const per=Math.ceil(t.seats/2);[per,t.seats-per].forEach((m,s)=>{for(let i=0;i<m;i++)ch+=`<span class="chair${n++<t.guests?' on':''}" style="width:26px;height:11px;left:${(t.w/m)*(i+.5)-13}px;top:${s?t.h+7:-18}px"></span>`;});}
+  const bc=t.other||t.free||sv.v==='quiet'?'quiet':sv.v==='out'?'out':sv.v==='need'?'need':sv.v==='ready'?'ready':sv.v==='prep'?'prep':'';
+  const badge=`<span class="tst ${bc}" style="top:${-(t.round?46:48)}px">${t.other||t.free?'':I('clock',12,2.4)}<span class="tab">${esc(stText(t))}</span></span>`;
+  const gl=t.free?`עד ${t.seats} סועדים`:`${t.guests} סועדים`;
+  h+=`<div class="${cls}" style="left:${t.x}px;top:${t.y}px;width:${t.w}px;height:${t.h}px;animation-delay:${S.boot?S.tables.indexOf(t)*55:0}ms">
+   ${ch}${badge}<div class="top" style="width:${t.w}px;height:${t.h}px">${t.allergy?`<span class="flag al" title="${t.allergy}">${I('nut',13,2.4)}</span>`:''}${t.regular?`<span class="flag rg" title="לקוח קבוע">${I('star',12,2.4)}</span>`:''}<span class="lbl">שולחן</span><span class="num tab">${t.num}</span><span class="gst">${gl}${t.tag?', '+t.tag:''}</span></div>
+   <button class="hit" type="button" data-act="table" data-n="${t.num}" aria-label="שולחן ${t.num}, ${gl}, ${esc(stText(t))}"></button></div>`;
+ }
+ const mine=S.tables.filter(t=>!t.other);const cnt=k=>mine.filter(t=>!t.free&&t.st===k).length;
+ const need=cnt('wait')+cnt('out');const al=alertsList().length;const q=queue();
+ h+=`<div class="sbar"><span class="tab">21:04</span><span>Wi‑Fi 100%</span></div>
+ <header class="head">
+  <div class="brand"><div class="mono">${logo(46)}</div><div><h2>המפה שלי</h2><small>YGR טרטוריה של ים. נועה, משמרת ערב, ${mine.length} שולחנות באחריותך</small></div></div>
+  <div class="zones" role="group" aria-label="סינון לפי אזור">${[['all','כל המסעדה'],['hall','אולם'],['bar','בר'],['terrace','מרפסת']].map(([k,l])=>`<button type="button" class="${S.zone===k?'on':''}" data-act="zone" data-v="${k}" aria-pressed="${S.zone===k}">${l}</button>`).join('')}</div>
+  <div class="acts"><button class="iconbtn${S.ring?' ring':''}" type="button" data-act="bell" aria-label="התראות">${I('bell',21,2)}${al?`<span class="badge tab">${al}</span>`:''}</button><div class="avatar" aria-label="נועה">נ</div></div>
+ </header>
+ <footer class="foot${S.sel!=null?' shift':''}">
+  <div class="stats">
+   <span class="stat hotx"><b class="tab">${need}</b>דורשים אותך</span>
+   <span class="stat"><b class="tab">${cnt('prep')}</b>במטבח</span>
+   <span class="stat gox"><b class="tab">${cnt('ready')}</b>מוכנים</span>
+   <span class="stat"><b class="tab">${mine.filter(t=>t.free).length}</b>פנויים</span>
+  </div>
+  ${S.sel==null&&q.length?`<button class="next" type="button" data-act="table" data-n="${q[0].n}"><span class="nl">הבא בתור</span><span class="nn tab">שולחן ${q[0].n}</span><span>${esc(q[0].txt)}</span>${q.length>1?`<span class="nm2">ועוד ${q.length-1}</span>`:''}</button>`:''}
+  <button class="btn ink sm" type="button" data-act="seat">${I('plus',16,2.6)}הושבה חדשה</button>
+ </footer>`;
+ if(S.fly)h+=`<div class="fly" style="--fx:${S.fly.x-21}px;--fy:${S.fly.y-15}px">${I('receipt',18,2)}</div>`;
+ if(S.sel!=null)h+=renderPanel(T(S.sel));
+ return h;
+}
+function rowItem(c,it,i){
+ let a='';
+ if(it.st==='out')a=act('החלף','change',`data-c="${c}" data-i="${i}"`);
+ else if(it.st==='ready')a=act('אספתי','pick',`data-c="${c}" data-i="${i}"`);
+ else if(c==='m'&&['rec','prep','held','sent','changed'].includes(it.st))a=act('שנה','change',`data-c="${c}" data-i="${i}"`);
+ return `<div class="row"><div><div class="nm">${esc(it.n)}</div>${it.note?`<div class="nt o">${esc(it.note)}</div>`:''}${it.st==='prep'&&it.started?`<div class="nt">הטבח התחיל לפני ${it.started} דק׳</div>`:''}</div><div class="r">${st(it)}${a}</div></div>`;
+}
+function renderPanel(t){
+ const enter=S.enter==='panel'?' enter':'';
+ const head=meta=>`<div class="phead"><div class="tno"><div class="t1">שולחן</div><div class="t2 tab">${t.num}</div><div class="t3 tab">${meta}</div></div><button class="close" type="button" data-act="close" aria-label="סגור">${I('x',18)}</button></div>`;
+ if(t.free)return `<aside class="panel${enter}" aria-label="שולחן ${t.num}">${head(`<span><b>עד ${t.seats}</b> סועדים</span><span>${t.z==='terrace'?'מרפסת':'אולם ראשי, ליד החלון'}</span>`)}
+  <div class="pbody"><div class="empty"><strong>השולחן פנוי</strong>אחרי ההושבה הוא יופיע אצלך עם טיימר, והמטבח יראה אותו.</div></div>
+  <div class="pfoot"><button class="btn hot" type="button" data-act="seatHere">הושב 2 סועדים</button></div></aside>`;
+ const sv=ST[t.st];
+ let b='';
+ if(t.allergy)b+=`<div class="allergy">${I('nut',18,2.2)}<div><b>${t.allergy}</b><span>סומן בהזמנה, והמטבח רואה את זה על כל מנה של השולחן.</span></div></div>`;
+ if(t.regular)b+=`<div class="allergy reg">${I('star',18,2.2)}<div><b>לקוחות קבועות</b><span>ביקור מספר 12. אוהבות יין לבן ושולחן ליד החלון.</span></div></div>`;
+ const out=outOf(t);
+ if(out)b+=`<div class="alertbox">${I('alert',22)}<div><b>${esc(out.n)} אזל במלאי</b><span>המטבח סימן שהמנה נגמרה. חזרו ללקוח והציעו תחליף.</span></div></div>`;
+ if(t.wait&&t.wait.length)b+=`<div class="sh"><span>מחכה עכשיו (${t.wait.length})</span></div><div class="waitbox">${t.wait.map((w,i)=>`<div class="row"><div><div class="nm">${esc(w.n)}</div><div class="nt">${esc(w.d)}</div></div><div class="r">${act(esc(w.act),'waitdone',`data-i="${i}"`)}</div></div>`).join('')}</div>`;
+ const has=(t.s.length+t.m.length+(t.k||[]).length)>0;
+ if(!has)b+=`<div class="empty"><strong>ממתינים להזמנה</strong>${t.guests} סועדים התיישבו ב־${t.since}, לפני ${t.mins} דק׳. עדיין לא נשלחה הזמנה.</div>`;
+ const sec=(title,extra='')=>`<div class="sh"><span>${title}</span>${extra}</div>`;
+ if(t.s.length)b+=sec('ראשונות')+t.s.map((it,i)=>rowItem('s',it,i)).join('');
+ if(t.m.length){const held=t.m.some(i=>i.st==='held');b+=sec(`עיקריות (${t.m.length})`,held?act('הוצא עיקריות למטבח','fire'):'')+t.m.map((it,i)=>rowItem('m',it,i)).join('');}
+ if(t.d&&t.d.length)b+=sec('קינוחים')+t.d.map((it,i)=>rowItem('d',it,i)).join('');
+ if(t.k&&t.k.length)b+=sec('שתייה')+t.k.map((it,i)=>rowItem('k',it,i)).join('');
+ const steps=['הזמנה','ראשונות','עיקריות','קינוח וחשבון'].map((s,i)=>`<div class="${i+1<t.step?'on':i+1===t.step?'now':''}"><i></i>${s}</div>`).join('');
+ const slc=sv.v==='out'?'out':sv.v==='need'?'need':sv.v==='ready'?'ready':'';
+ return `<aside class="panel${enter}" aria-label="שולחן ${t.num}">
+  ${head(`<span><b>${t.guests}</b> סועדים${t.tag?', '+t.tag:''}</span><span>התיישבו <b>${t.since}</b></span>`)}
+  <div class="statusline ${slc}"><b>${esc(stText(t).split(',')[0])}</b><span class="tab">כבר ${t.mins} דק׳</span></div>
+  <div class="journey" aria-label="שלב ${t.step} מתוך 4">${steps}</div>
+  <div class="pbody${enter?' stagger':''}">${b}</div>
+  <div class="pfoot">${has?`<button class="btn hot" type="button" data-act="menu">${I('plus',17,2.6)}הוסף להזמנה</button><button class="btn line" type="button" data-act="bill">${I('receipt',17,2)}<span class="tab">₪${bill(t)}</span></button>`:`<button class="btn hot" type="button" data-act="menu">${I('plus',17,2.6)}פתח הזמנה</button>`}</div>
+ </aside>`;
+}
+function renderMenu(){
+ const t=T(S.menuT);const enter=S.enter==='menu'?' enter':'';
+ const inCart=n=>S.cart.filter(c=>c.n===n).length;
+ const dishes=MENU[S.cat].map(([n,d,p,out])=>{const k=inCart(n);return `<button class="dish${out?' out':''}${k?' in':''}${S.added===n?' bump':''}" type="button" ${out?'disabled aria-disabled="true"':''} data-act="add" data-n="${esc(n)}">
+   ${k?`<span class="qty tab">${k}</span>`:''}<span class="dic" style="--b:${CATS[S.cat][0]}">${I(CATS[S.cat][1],21,1.8)}</span><span class="dn">${esc(n)}</span><span class="dd">${esc(d)}</span>
+   <span class="dp"><b class="tab"><small>₪</small>${p}</b>${out?'<span class="oos">אזל, יחזור מחר</span>':`<span class="plus">${I('plus',18,2.6)}</span>`}</span></button>`;}).join('');
+ const g={};S.cart.forEach((c,i)=>{(g[c.course]=g[c.course]||[]).push([c,i]);});
+ let items='';for(const k of ['s','m','d','k'])if(g[k]){items+=`<div class="cgrp">${CN[k]}${k==='s'?', יוצאות מיד':k==='m'?', ממתינות להוצאה':''}</div>`;
+  for(const [c,i] of g[k]){const open=S.open===i;items+=`<div class="citem${S.added&&i===S.cart.length-1?' slidein':''}"><button type="button" class="l1" data-act="open" data-i="${i}"><b>1× ${esc(c.n)}</b><span class="tab">₪${PRICE[c.n]}</span></button>
+   ${c.notes.length&&!open?`<div>${c.notes.map(n=>`<span class="ntag">${esc(n)}</span>`).join('')}</div>`:''}
+   ${open?`<div class="notes">${NOTES.map(n=>`<button type="button" class="${c.notes.includes(n)?'on':''}" data-act="note" data-i="${i}" data-v="${esc(n)}">${esc(n)}</button>`).join('')}<button type="button" class="rm" data-act="rm" data-i="${i}">הסר מההזמנה</button></div>`:''}</div>`;}}
+ const total=S.cart.reduce((a,c)=>a+PRICE[c.n],0);
+ return `<div class="menuv${enter}">
+  <div class="sbar"><span class="tab">21:05</span><span>Wi‑Fi 100%</span></div>
+  <div class="mmain">
+   <div class="mtop"><div><button class="back" type="button" data-act="toMap">${I('chev',18,2.4)}חזרה למפה</button><h3>תפריט</h3><p class="tab">מזמינים לשולחן ${t.num}, ${t.guests} סועדים</p></div></div>
+   <div class="cats" role="tablist">${Object.keys(MENU).map(c=>`<button type="button" role="tab" aria-selected="${c===S.cat}" class="${c===S.cat?'on':''}" data-act="cat" data-v="${c}">${c}</button>`).join('')}</div>
+   <div class="dishes${S.catIn?' stagger':''}">${dishes}</div>
+  </div>
+  <section class="cart" aria-label="ההזמנה">
+   <div class="ch"><div class="t1 tab">${S.cart.length} פריטים</div><div class="t2">שולחן ${t.num}</div></div>
+   <div class="citems">${items||'<div class="cempty">לחצו על מנה כדי להוסיף אותה.<br>לחיצה על מנה בהזמנה פותחת הערות למטבח.</div>'}</div>
+   <div class="cfoot"><div class="tot"><span>סה״כ</span><b class="tab">₪${total}</b></div><button class="btn hot" type="button" data-act="summary" ${S.cart.length?'':'disabled'}>המשך לסיכום</button></div>
+  </section></div>`;
+}
+function renderSummary(){
+ const t=T(S.menuT);const enter=S.enter==='sheet'?' enter':'';const by=k=>S.cart.filter(c=>c.course===k);
+ const grp=(k,l)=>by(k).length?`<div class="lab">${l}</div>${by(k).map(c=>`<div class="lrow"><div><div class="nm">1× ${esc(c.n)}</div>${c.notes.map(n=>`<span class="ntag2">${esc(n)}</span>`).join(' ')}</div><span class="pr tab">₪${PRICE[c.n]}</span></div>`).join('')}`:'';
+ const hasM=by('m').length>0,notes=S.cart.reduce((a,c)=>a+c.notes.length,0),total=S.cart.reduce((a,c)=>a+PRICE[c.n],0);
+ return `<div class="scrim${enter}" data-act="scrim"><div class="sheet" role="dialog" aria-label="סיכום הזמנה">
+  <div class="snav"><div><div class="t1">שולחן ${t.num}</div><h4>בדיקה לפני שליחה</h4></div><button class="link" type="button" data-act="closeSheet">חזרה לעריכה</button></div>
+  <div class="sbody">${grp('s','ראשונות, יישלחו למטבח עכשיו')}${grp('m',S.hold?'עיקריות, ממתינות להוצאה':'עיקריות, יישלחו עכשיו יחד עם הראשונות')}${grp('d','קינוחים')}${grp('k','שתייה, נשלחת לבר')}
+   ${hasM?`<div class="lab">תזמון</div><button type="button" class="lrow" data-act="hold" aria-pressed="${!S.hold}"><span><span class="nm">להוציא עיקריות יחד עם הראשונות</span><br><span class="nt">${S.hold?'כבוי. מוציאים עיקריות מהכרטיס של השולחן כשמסיימים ראשונות.':'דלוק. המטבח יתחיל להכין הכל עכשיו.'}</span></span><span class="tg${S.hold?'':' on'}"></span></button>`:''}
+   <div class="stot"><span class="tab">${S.cart.length} פריטים, ${notes} הערות</span><b class="tab">₪${total}</b></div></div>
+  <div class="sfoot"><button class="btn ink" type="button" data-act="send">שלח למטבח</button></div></div></div>`;
+}
+function renderChange(){
+ const {num,c,i,choice}=S.chg;const t=T(num);const it=t[c][i];const enter=S.enter==='sheet'?' enter':'';
+ const cat=CAT[it.n]||'פסטות';const opts=[...MENU[cat].filter(d=>d[0]!==it.n&&!d[3]),...(cat!=='פסטות'?MENU['פסטות'].slice(0,2):[])].slice(0,4);
+ const curP=PRICE[it.n]||0;const ch=choice&&choice!=='__note'?PRICE[choice]-curP:0;
+ const al=it.st==='out'?`<div class="callout hot">${I('alert',22)}<div><b>המנה אזלה במלאי</b><span>בחרו מנה חלופית יחד עם הלקוח. המנה החדשה תיכנס לתור של המטבח מיד.</span></div></div>`
+  :it.st==='prep'?`<div class="callout ink">${I('clock',22)}<div><b>הטבח כבר התחיל להכין את המנה הזו</b><span>שינוי יעכב אותה בכ־8 דקות. כדאי לעדכן את הלקוח. שאר המנות של השולחן ימשיכו לצאת כרגיל.</span></div></div>`
+  :`<div class="callout go">${I('check',22)}<div><b>המטבח עוד לא התחיל</b><span>השינוי יעבור למסך של הטבח מיד, בלי עיכוב.</span></div></div>`;
+ return `<div class="scrim${enter}" data-act="scrim"><div class="sheet" role="dialog" aria-label="שינוי מנה">
+  <div class="snav"><div><div class="t1">שולחן ${num}</div><h4>${it.st==='out'?'החלפת':'שינוי'} ${esc(it.n)}</h4></div><button class="link" type="button" data-act="closeSheet">ביטול</button></div>
+  <div class="sbody">${al}
+   <div class="lab">להחליף ל־</div>
+   ${opts.map(d=>`<button type="button" class="opt${choice===d[0]?' on':''}" data-act="pickopt" data-v="${esc(d[0])}"><span class="ol"><span class="radio"></span>${esc(d[0])}</span><span class="op tab">₪${d[2]}</span></button>`).join('')}
+   ${it.st!=='out'?`<button type="button" class="opt${choice==='__note'?' on':''}" data-act="pickopt" data-v="__note"><span class="ol"><span class="radio"></span>להשאיר את המנה ורק להוסיף הערה</span><span></span></button>`:''}
+   <div class="lab">הערה למטבח, לא חובה</div>
+   <div class="chips2">${NOTES.slice(0,4).map(n=>`<button type="button" class="${(S.chg.notes||[]).includes(n)?'on':''}" data-act="chgnote" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+   <div class="stot"><span>החשבון יתעדכן אוטומטית</span><b class="tab" style="font-size:26px">${ch>=0?'+':'−'}₪${Math.abs(ch)}</b></div></div>
+  <div class="sfoot"><button class="btn ink" type="button" data-act="sendChange" ${choice?'':'disabled'}>שלח שינוי למטבח</button>${it.st!=='out'?`<button class="danger" type="button" data-act="cancelDish">בטל את המנה</button>`:''}</div></div></div>`;
+}
+function alertsList(){const a=[];for(const t of S.tables){if(t.other)continue;for(const it of [...(t.s||[]),...(t.m||[]),...(t.d||[])])if(it.st==='out')a.push({c:'var(--bad)',b:`${it.n} אזל במלאי`,s:`הוזמן אצלך בשולחן ${t.num}`,n:t.num});
+ if((t.s||[]).some(it=>it.st==='ready'))a.push({c:'var(--go)',b:`שולחן ${t.num}: ראשונות מוכנות`,s:'מחכות על הפס',n:t.num});
+ for(const w of t.wait||[])if(w.act==='בדוק בבר')a.push({c:'#A9ADB6',b:`${w.n} מחכה בבר`,s:`שולחן ${t.num}, נשלחה לפני 5 דק׳`,n:t.num});}return a;}
+function renderDrop(){const a=alertsList();return `<div class="drop" role="dialog" aria-label="התראות"><h4>התראות</h4>${a.length?a.map(x=>`<button type="button" class="note" data-act="openT" data-n="${x.n}"><i style="background:${x.c}"></i><span><b>${esc(x.b)}</b><span>${esc(x.s)}</span></span></button>`).join(''):'<div class="empty">אין התראות חדשות</div>'}</div>`;}
+function renderBanners(){if(!S.banners.length)return '';return `<div class="banners">${S.banners.map((b,i)=>`<div class="banner" role="status"><span class="bi ${b.k}">${I(b.k==='go'?'check':'alert',22,2.6)}</span><span class="bt"><small>YGR, עכשיו</small><b>${esc(b.t)}</b><span>${esc(b.s)}</span></span><button class="btn hot sm" type="button" data-act="bannerAct" data-i="${i}">${esc(b.a)}</button><button class="bx" type="button" data-act="bannerX" data-i="${i}" aria-label="סגור">${I('x',16)}</button></div>`).join('')}</div>`;}
+function render(){
+ let h=S.view==='menu'?renderMenu():renderMap();
+ if(S.sheet==='summary')h+=renderSummary();if(S.sheet==='change')h+=renderChange();
+ if(S.drop&&S.view==='map')h+=renderDrop();h+=renderBanners();
+ if(S.toast)h+=`<div class="toast" role="status">${I('check',17,2.8)}${esc(S.toast)}</div>`;
+ const sc=scr.querySelector('.pbody,.citems,.dishes');const keep=sc?sc.scrollTop:0;const ks=sc?sc.className.split(' ')[0]:'';
+ scr.innerHTML=h;S.enter=null;S.boot=false;S.catIn=false;S.added=null;S.ring=false;
+ scr.querySelectorAll('.stagger>*').forEach((el,i)=>el.style.animationDelay=(60+i*38)+'ms');if(ks){const n=scr.querySelector('.'+ks);if(n)n.scrollTop=keep;}
+ const kb=kscr.querySelector('.kmb');const kk=kb?kb.scrollTop:0;renderK();const kb2=kscr.querySelector('.kmb');if(kb2)kb2.scrollTop=kk;navMark();
+}
+let toastT;function toast(m){S.toast=m;clearTimeout(toastT);toastT=setTimeout(()=>{S.toast=null;render();},2600);}
+function later(fn,ms){if(MODE!=='waiter')return;S.timers.push(setTimeout(()=>{fn();render();},ms));}
+function banner(b){S.ring=true;S.banners=[b,...S.banners.filter(x=>x.key!==b.key)].slice(0,2);}
+function readyBanner(t,c='s'){const nm={s:'הראשונות',m:'העיקריות',d:'הקינוחים'}[c];const k=(t[c]||[]).filter(x=>x.st==='ready').length;banner({key:'r'+c+t.num,k:'go',t:`שולחן ${t.num}: ${nm} מוכנות לאיסוף`,s:`${k} מנות מחכות על הפס`,a:'בדרך',n:t.num});}
+function outBanner(t,it0){const it=it0||outOf(t);if(!it)return;banner({key:'o'+t.num,k:'hot',t:`${it.n} אזל במלאי`,s:`הוזמן אצלך בשולחן ${t.num}. המטבח לא יכין אותו.`,a:'הצע תחליף',n:t.num});}
+
+scr.addEventListener('click',e=>{
+ const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;if(a==='scrim'&&e.target!==el)return;
+ const n=+el.dataset.n,i=+el.dataset.i,v=el.dataset.v,c=el.dataset.c;const t=S.sel!=null?T(S.sel):null;
+ switch(a){
+  case 'table':{const tb=T(n);S.drop=false;if(tb.other){toast(`שולחן ${n} באחריות דני`);break;}if(S.zone!=='all'&&tb.z!==S.zone)S.zone='all';if(S.sel!==n)S.enter='panel';S.sel=n;break;}
+  case 'close':S.sel=null;break;
+  case 'zone':S.zone=v;if(S.sel!=null&&v!=='all'&&T(S.sel).z!==v)S.sel=null;if(v==='bar')toast('בבר אין שולחנות שלך במשמרת הזו');break;
+  case 'bell':S.drop=!S.drop;break;
+  case 'openT':S.drop=false;S.view='map';S.enter='panel';S.sel=n;break;
+  case 'seat':S.sel=18;S.zone='all';S.enter='panel';break;
+  case 'seatHere':{const f=T(S.sel);Object.assign(f,{free:0,st:'wait',guests:2,since:'21:04',mins:0,step:1,s:[],m:[],k:[],wait:[]});toast(`שולחן ${f.num} נפתח עם 2 סועדים`);break;}
+  case 'waitdone':{const w=t.wait[i];if(w.n==='קולה זירו'){const k=t.k.find(x=>x.n==='קולה זירו');if(k)k.st='served';}t.wait.splice(i,1);if(w.act==='הפק חשבון'){t.ask=null;toast('החשבון נשלח למדפסת');}else toast('סומן');break;}
+  case 'fire':{t.m.forEach(x=>{if(x.st==='held')x.st='sent';});t.st='prep';t.step=Math.max(t.step,3);t.mins=0;toast(`העיקריות של שולחן ${t.num} יצאו למטבח`);const num=t.num;later(()=>{T(num).m.forEach(x=>{if(x.st==='sent')x.st='rec';});},2500);break;}
+  case 'pick':{t[c][i].st='served';if(outOf(t))t.st='out';else if([...t.s,...t.m,...(t.d||[])].some(x=>x.st==='ready'))t.st='ready';else if([...t.s,...t.m,...(t.d||[])].some(x=>['sent','rec','prep','changed'].includes(x.st)))t.st='prep';else if(t.s.every(x=>x.st==='served'))t.st=t.m.some(x=>x.st==='held')?'hold':'eat';t.mins=0;S.banners=S.banners.filter(b=>b.n!==t.num);toast('סומן כהוגש לשולחן');break;}
+  case 'menu':S.menuT=S.sel;S.view='menu';S.enter='menu';S.cart=[];S.open=-1;S.cat=T(S.sel).s.length?'קינוחים':'פתיחים';break;
+  case 'bill':toast(`החשבון של שולחן ${t.num} נשלח למדפסת`);break;
+  case 'change':S.chg={num:S.sel,c,i,choice:null,notes:[]};S.sheet='change';S.enter='sheet';break;
+  case 'pickopt':S.chg.choice=v;break;
+  case 'chgnote':{const ns=S.chg.notes;const k=ns.indexOf(v);k<0?ns.push(v):ns.splice(k,1);break;}
+  case 'sendChange':{const {num,c:cc,i:ii,choice,notes}=S.chg;const tt=T(num);const it=tt[cc][ii];const was=it.n;
+   if(choice!=='__note'){it.was=was;it.n=choice;}if(notes.length)it.note=notes.join(', ');it.st='changed';delete it.started;
+   if(tt.st==='out'&&!tt.m.some(x=>x.st==='out'))tt.st='prep';
+   S.banners=S.banners.filter(b=>!(b.n===num&&b.k==='hot'));S.sheet=null;toast(choice==='__note'?'ההערה נשלחה למטבח':`${choice} במקום ${was}. נשלח למטבח`);
+   later(()=>{if(it.st==='changed')it.st='rec';},3000);break;}
+  case 'cancelDish':{const {num,c:cc,i:ii}=S.chg;const tt=T(num);const nm=tt[cc][ii].n;tt[cc].splice(ii,1);S.sheet=null;toast(`${nm} בוטלה`);break;}
+  case 'closeSheet':case 'scrim':S.sheet=null;break;
+  case 'toMap':S.view='map';S.sheet=null;break;
+  case 'cat':S.cat=v;S.catIn=true;break;
+  case 'add':{const nm=el.dataset.n;S.added=nm;S.cart.push({n:nm,course:COURSE(CAT[nm]),notes:[]});S.open=S.cart.length-1;break;}
+  case 'open':S.open=S.open===i?-1:i;break;
+  case 'note':{const ns=S.cart[i].notes;const k=ns.indexOf(v);k<0?ns.push(v):ns.splice(k,1);break;}
+  case 'rm':S.cart.splice(i,1);S.open=-1;break;
+  case 'summary':S.sheet='summary';S.enter='sheet';break;
+  case 'hold':S.hold=!S.hold;break;
+  case 'send':{const tt=T(S.menuT);const mk=x=>({n:x.n,st:'sent',note:x.notes.join(', ')||undefined});
+   const hadS=S.cart.some(x=>x.course==='s')||tt.s.some(x=>x.st!=='served');
+   for(const x of S.cart){if(x.course==='s')tt.s.push(mk(x));else if(x.course==='m'){const o=mk(x);if(S.hold&&hadS)o.st='held';tt.m.push(o);}else if(x.course==='d')(tt.d=tt.d||[]).push(mk(x));else{const o=mk(x);o.st='bar';(tt.k=tt.k||[]).push(o);}}
+   tt.st='prep';tt.step=Math.max(tt.step,2);tt.mins=0;
+   S.sheet=null;S.view='map';S.sel=tt.num;S.enter='panel';S.cart=[];S.fly={x:tt.x,y:tt.y};setTimeout(()=>{S.fly=null;},1300);toast(`ההזמנה של שולחן ${tt.num} נשלחה למטבח`);
+   const num=tt.num;
+   later(()=>{const q=T(num);[...q.s,...q.m].forEach(x=>{if(x.st==='sent')x.st='rec';});},2500);
+   later(()=>{const q=T(num);q.s.forEach(x=>{if(x.st==='rec')x.st='prep';});},5000);
+   later(()=>{const q=T(num);let any=false;q.s.forEach(x=>{if(x.st==='prep'){x.st='ready';any=true;}});(q.k||[]).forEach(x=>{if(x.st==='bar')x.st='served';});if(any){q.st='ready';q.mins=0;readyBanner(q);}},9000);
+   break;}
+  case 'bannerAct':{const b=S.banners[i];S.banners.splice(i,1);S.view='map';S.sheet=null;S.zone='all';S.sel=b.n;S.enter='panel';break;}
+  case 'bannerX':S.banners.splice(i,1);break;
+ }
+ render();
+});
+
+/* ================= KITCHEN (KDS) — same S, so both screens stay in sync ================= */
+const kscr=$('#kscreen');
+let K={view:'board',open:null,flt:'all',toast:null};
+const COOK={'דניס שלם על הגריל':15,'פילה מוסר ים בצלפים':13,'פילה לברק בחמאת לימון':12,'לזניה ירקות':12,'פילה סלמון בתנור':14,'קציצות טונה ברוטב עגבניות':10,'פיש אנד צ׳יפס':9,'פטוצ׳יני אלפרדו':9,'ניוקי ברוטב רוזה':8,'רביולי ריקוטה ותרד':8,'ספגטי פומודורו':7,'פיצה מרגריטה':8,'ארבע גבינות':8,'פטריות וטרפל':9};
+const KCN={s:'ראשונות',m:'עיקריות',d:'קינוחים'};
+const KLIVE=['sent','rec','prep','changed','ready','out','held'];
+const who=t=>t.other?'דני':'נועה';
+function kItems(t,c){return (t[c]||[]).map((it,i)=>({it,i})).filter(x=>KLIVE.includes(x.it.st));}
+function kTickets(){const cs=K.flt==='all'?['s','m','d']:[K.flt];
+ return S.tables.filter(t=>!t.free&&cs.some(c=>kItems(t,c).length)).sort((a,b)=>b.mins-a.mins);}
+function urg(t){return t.mins>=15?'var(--bad)':t.mins>=9?'#D97706':'#2563EB';}
+function kiRow(t,c,x,big){const it=x.it;let b='',cls='';
+ if(it.st==='held'){cls='held';b=`<span class="kb wait">ממתין שהמלצרית תוציא</span>`;}
+ else if(it.st==='sent'||it.st==='rec')b=`<button class="kb start" type="button" data-k="start" data-n="${t.num}" data-c="${c}" data-i="${x.i}">התחל</button>`;
+ else if(it.st==='prep')b=`<button class="kb ready" type="button" data-k="ready" data-n="${t.num}" data-c="${c}" data-i="${x.i}">${I('check',16,3)}מוכן</button>`;
+ else if(it.st==='ready'){cls='done';b=`<span class="kb onpass">על הפס</span>`;}
+ else if(it.st==='changed')b=`<button class="kb seen" type="button" data-k="seen" data-n="${t.num}" data-c="${c}" data-i="${x.i}">ראיתי</button>`;
+ else if(it.st==='out')b=`<span class="kb out">אזל</span>`;
+ const sub=it.st==='prep'&&it.started!=null?`<div class="kt">בהכנה ${it.started} דק׳</div>`:'';
+ const chg=it.st==='changed'&&it.was?`<div class="kchg">שונה עכשיו: <s>${esc(it.was)}</s> ← <b>${esc(it.n)}</b></div>`:'';
+ return `<div class="ki ${cls}${it.st==='changed'?' flashy':''}"><div><div class="kn">${esc(it.n)}</div>${it.note?`<div class="kno">${esc(it.note)}</div>`:''}${sub}${chg}</div>${b}</div>`;}
+function kRows(t,c,xs,big){const hd=xs.filter(x=>x.it.st==='held'),rest=xs.filter(x=>x.it.st!=='held');
+ return rest.map(x=>kiRow(t,c,x,big)).join('')+(hd.length?`<div class="khold"><b>${hd.length} ממתינות שהמלצרית תוציא למטבח</b>${hd.map(x=>esc(x.it.n)+(x.it.note?` (${esc(x.it.note)})`:'')).join(', ')}</div>`:'');}
+function kTicket(t,big){const cs=K.flt==='all'?['s','m','d']:[K.flt];
+ const allLive=cs.flatMap(c=>kItems(t,c)).map(x=>x.it);
+ const nh=allLive.filter(i=>i.st!=='held');const isNew=nh.length>0&&nh.every(i=>i.st==='sent');const isChg=allLive.some(i=>i.st==='changed');
+ let body='';for(const c of cs){const xs=kItems(t,c);if(!xs.length)continue;const canAll=xs.some(x=>x.it.st==='prep');
+  body+=`<div class="tkc"><span>${KCN[c]}</span>${canAll&&!big?`<button class="kmini" type="button" data-k="all" data-n="${t.num}" data-c="${c}">הכל מוכן</button>`:''}</div>`+kRows(t,c,xs,big);}
+ return `<article class="tk${isNew?' new':''}${isChg?' chg':''}" style="--u:${urg(t)}">
+  <button class="tkh" type="button" data-k="open" data-n="${t.num}"><span><span class="tn"><small>שולחן</small>${t.num}</span><span class="tw">${t.guests||''} סועדים, ${who(t)}</span></span><span class="tt tab">${t.mins}<small>דק׳</small></span></button>
+  ${isNew?'<div class="tkbadge">הזמנה חדשה</div>':isChg?'<div class="tkbadge blue">יש שינוי</div>':''}
+  ${t.allergy?`<div class="tkal">${I('nut',18,2.4)}${t.allergy}</div>`:''}
+  <div class="tkb">${body}</div></article>`;}
+function renderK(){if(MODE==='waiter'){kscr.innerHTML='';return;}
+ const tks=kTickets();const all=S.tables.flatMap(t=>['s','m','d'].flatMap(c=>t[c]||[]));
+ const nNew=all.filter(i=>i.st==='sent'||i.st==='rec').length,nPrep=all.filter(i=>i.st==='prep').length,nPass=all.filter(i=>i.st==='ready').length;
+ const outs=Object.values(MENU).flat().filter(d=>d[3]).length;
+ let h=`<div class="kd">
+ <header class="khead">
+  <div class="kbrand">${logo(58)}<div><h2>מטבח</h2><small>YGR טרטוריה של ים. משמרת ערב</small></div></div>
+  <div class="kflt" role="group" aria-label="סינון לפי מנה">${[['all','הכל'],['s','ראשונות'],['m','עיקריות'],['d','קינוחים']].map(([k,l])=>`<button type="button" class="${K.flt===k?'on':''}" data-k="flt" data-v="${k}">${l}</button>`).join('')}</div>
+  <div class="kstats"><span class="kstat"><b class="tab">${nNew}</b>חדשות</span><span class="kstat"><b class="tab">${nPrep}</b>בהכנה</span><span class="kstat g"><b class="tab">${nPass}</b>על הפס</span></div>
+  <div class="kacts"><button class="kbtn red" type="button" data-k="view" data-v="86">${I('alert',20)}אזל במלאי${outs?` <b class="r">${outs}</b>`:''}</button><button class="kbtn" type="button" data-k="view" data-v="pass">פס ההגשה <b>${nPass}</b></button><span class="kclock tab">21:04</span></div>
+ </header>
+ <main class="kboard${K.boot?' stagger':''}">${tks.length?tks.map(t=>kTicket(t)).join(''):'<div class="kempty">אין הזמנות פתוחות. כשמלצר ישלח הזמנה היא תופיע כאן.</div>'}</main>
+ </div>`;
+ if(K.view==='board'&&K.open!=null){const t=T(K.open);h+=`<div class="kscrim" data-k="close"><div class="kmodal" role="dialog" aria-label="שולחן ${t.num}"><div class="kmh"><div><h3>שולחן ${t.num}</h3><p class="tab">${t.guests||''} סועדים, המלצר/ית: ${who(t)}. ההזמנה נכנסה לפני ${t.mins} דק׳</p></div><button class="kx" type="button" data-k="close" aria-label="סגור">${I('x',22)}</button></div>
+  <div class="kmb">${t.allergy?`<div class="tkal big">${I('nut',22,2.4)}${t.allergy}. להכין בנפרד, על קרש וכלים נקיים</div>`:''}${['s','m','d'].map(c=>{const xs=kItems(t,c);return xs.length?`<div class="tkc big"><span>${KCN[c]}</span>${xs.some(x=>x.it.st==='prep')?`<button class="kmini" type="button" data-k="all" data-n="${t.num}" data-c="${c}">סמן הכל מוכן</button>`:''}</div>`+kRows(t,c,xs,1):'';}).join('')}
+  ${t.m&&t.m.length>=5?`<button class="kbtn wide" type="button" data-k="timing" data-n="${t.num}">תזמון: מה להתחיל קודם כדי שהכל ייצא ביחד</button>`:''}</div></div></div>`;}
+ if(K.view==='86'){const cats=['פתיחים','סלטים','פסטות','פיצות','דגים','קינוחים'];
+  h+=`<div class="kscrim" data-k="close"><div class="kmodal wide" role="dialog" aria-label="אזל במלאי"><div class="kmh"><div><h3>אזל במלאי</h3><p>מנה שמסמנים כאן נחסמת מיד בכל הטאבלטים, ומלצר שכבר הזמין אותה מקבל הודעה.</p></div><button class="kx" type="button" data-k="close" aria-label="סגור">${I('x',22)}</button></div>
+  <div class="kmb">${cats.map(c=>`<div class="k86c">${c}</div><div class="k86">${MENU[c].map(d=>`<button type="button" class="${d[3]?'off':''}" data-k="86" data-v="${esc(d[0])}" aria-pressed="${!!d[3]}"><span>${esc(d[0])}<small>${d[3]?'אזל, חסום בטאבלטים':'במלאי'}</small></span><span class="sw"></span></button>`).join('')}</div>`).join('')}</div></div></div>`;}
+ if(K.view==='pass'){const rows=S.tables.flatMap(t=>['s','m','d'].flatMap(c=>(t[c]||[]).filter(i=>i.st==='ready').map(i=>({t,i}))));
+  const by={};rows.forEach(r=>{(by[r.t.num]=by[r.t.num]||[]).push(r);});
+  h+=`<aside class="kpass" aria-label="פס ההגשה"><div class="kmh"><div><h3>פס ההגשה</h3><p>מנות מוכנות שמחכות למלצר</p></div><button class="kx" type="button" data-k="view" data-v="board" aria-label="סגור">${I('x',22)}</button></div><div class="kmb">${
+   Object.keys(by).length?Object.entries(by).map(([n,rs])=>{const t=T(+n);const w=Math.max(0,Math.floor((Date.now()-Math.min(...rs.map(r=>r.i.rt||Date.now())))/60000));return `<div class="pi"><div><div class="pt">שולחן ${n}</div><div class="pd">${rs.map(r=>esc(r.i.n)).join(', ')}</div><div class="ps">${I('check',14,3)}ההודעה נשלחה ל${who(t)}</div></div><div class="pw tab">${w<1?'עכשיו':w+' דק׳'}<small>על הפס</small></div></div>`;}).join(''):'<div class="kempty" style="padding:40px 10px">הפס ריק. מנה שמסמנים "מוכן" תופיע כאן.</div>'}</div></aside>`;}
+ if(K.view==='timing'&&K.open!=null){const t=T(K.open);const xs=(t.m||[]).map((it,i)=>({it,i})).filter(x=>!['served','held','out'].includes(x.it.st));
+  const mx=Math.max(...xs.map(x=>COOK[x.it.n]||8),1);const rows=xs.map(x=>({...x,ck:COOK[x.it.n]||8})).sort((a,b)=>b.ck-a.ck);
+  h+=`<div class="kscrim" data-k="close"><div class="kmodal wide" role="dialog" aria-label="תזמון שולחן ${t.num}"><div class="kmh"><div><h3>שולחן ${t.num}: ${rows.length} עיקריות יוצאות יחד</h3><p class="tab">הכל מוכן בעוד ${mx} דק׳. מתחילים מהמנה הארוכה ביותר, וכל מנה נכנסת בזמן שלה.</p></div><button class="kx" type="button" data-k="close" aria-label="סגור">${I('x',22)}</button></div>
+  <div class="kmb"><div class="tlax"><span>עכשיו</span><span class="tab">בעוד ${mx} דק׳: יוצא לשולחן</span></div>${rows.map(r=>{const st0=mx-r.ck;const go0=st0===0;const started=r.it.st==='prep'||r.it.st==='ready';return `<div class="tlr"><div><div class="tn2">${esc(r.it.n)}</div>${r.it.note?`<div class="kno">${esc(r.it.note)}</div>`:''}</div><div class="tbar"><i class="${started?'on':go0?'now':''}" style="right:${st0/mx*100}%;width:${r.ck/mx*100}%"></i></div><div class="tlw">${started?`<span class="kb onpass">${r.it.st==='ready'?'מוכן':'בהכנה'}</span>`:go0?`<button class="kb start" type="button" data-k="start" data-n="${t.num}" data-c="m" data-i="${r.i}">להתחיל עכשיו</button>`:`<span class="tlin tab">בעוד ${st0} דק׳</span>`}</div></div>`;}).join('')}</div></div></div>`;}
+ if(K.toast)h+=`<div class="ktoast" role="status">${I('check',22,3)}${esc(K.toast)}</div>`;
+ kscr.innerHTML=h;
+ if(K.boot)kscr.querySelectorAll('.stagger>*').forEach((el,i)=>el.style.animationDelay=(i*60)+'ms');K.boot=false;
+}
+let ktT;function ktoast(m){K.toast=m;clearTimeout(ktT);ktT=setTimeout(()=>{K.toast=null;render();},3000);}
+function courseCheck(t,c){const xs=(t[c]||[]).filter(i=>!['served','held','out','bar'].includes(i.st));
+ if(xs.length&&xs.every(i=>i.st==='ready')){if(!t.other){t.st='ready';t.mins=0;readyBanner(t,c);}ktoast(`שולחן ${t.num}: ה${KCN[c]} מוכנות. נשלחה הודעה ל${who(t)}`);}}
+kscr.addEventListener('click',e=>{const el=e.target.closest('[data-k]');if(!el)return;const a=el.dataset.k;
+ if(a==='close'&&el.classList.contains('kscrim')&&e.target!==el)return;
+ const n=+el.dataset.n,c=el.dataset.c,i=+el.dataset.i,v=el.dataset.v;const t=n?T(n):null;
+ switch(a){
+  case 'flt':K.flt=v;K.boot=true;break;
+  case 'open':K.open=n;K.view='board';break;
+  case 'close':K.open=null;K.view='board';break;
+  case 'view':K.view=v;K.open=null;break;
+  case 'timing':K.view='timing';K.open=n;break;
+  case 'start':{const it=t[c][i];it.st='prep';it.started=0;delete it.was;if(t.st!=='out'&&!t.other)t.st='prep';ktoast(`${it.n} בהכנה`);break;}
+  case 'ready':{const it=t[c][i];it.st='ready';it.rt=Date.now();courseCheck(t,c);break;}
+  case 'all':{(t[c]||[]).forEach(it=>{if(['prep','rec','sent'].includes(it.st)){it.st='ready';it.rt=Date.now();}});courseCheck(t,c);break;}
+  case 'seen':{const it=t[c][i];it.st='rec';ktoast(`השינוי בשולחן ${t.num} אושר. ${who(t)} רואה שהמטבח ראה`);break;}
+  case '86':{const d=Object.values(MENU).flat().find(x=>x[0]===v);if(!d)break;d[3]=d[3]?0:1;
+   if(d[3]){let hit=0;for(const tt of S.tables)for(const cc of ['s','m','d'])for(const it of tt[cc]||[])if(it.n===v&&['sent','rec','held'].includes(it.st)){it.st='out';hit++;if(!tt.other){tt.st='out';outBanner(tt,it);}}
+    ktoast(`${v} סומן כאזל. נחסם בכל הטאבלטים${hit?`, ${hit} הזמנות פתוחות קיבלו הודעה`:''}`);}
+   else ktoast(`${v} חזר למלאי`);break;}
+ }
+ render();});
+
+const SCREENS=[['map','מפת המסעדה'],['table','פרטי שולחן'],['menu','הזמנה חדשה'],['summary','סיכום ושליחה'],['change','שינוי מנה'],['alerts','התראות']];
+const KSCREENS=[['k-board','לוח ההזמנות'],['k-ticket','כרטיס הזמנה'],['k-change','הזמנה ששונתה'],['k-86','אזל במלאי'],['k-pass','פס ההגשה'],['k-timing','תזמון שולחן גדול']];
+let MODE='waiter';
+function resetMenu(){Object.values(MENU).flat().forEach(d=>d[3]=0);MENU['דגים'][0][3]=1;}
+function goK(k){S&&S.timers.forEach(clearTimeout);fresh();resetMenu();K={view:'board',open:null,flt:'all',toast:null,boot:true};
+ if(k==='k-ticket')K.open=12;
+ if(k==='k-change'){const it=T(7).m[0];it.was=it.n;it.n='רביולי ריקוטה ותרד';it.st='changed';}
+ if(k==='k-86')K.view='86';
+ if(k==='k-pass'){const t12=T(12);t12.s.forEach(x=>{x.st='ready';x.rt=Date.now()-120000;});t12.st='ready';const t20=T(20);t20.m[0].st='ready';t20.m[0].rt=Date.now()-30000;K.view='pass';}
+ if(k==='k-timing'){const t3=T(3);t3.m.forEach(x=>x.st='rec');t3.st='prep';t3.mins=0;K.view='timing';K.open=3;}
+ cur=k;render();}
+function go(k){S&&S.timers.forEach(clearTimeout);fresh();resetMenu();K={view:'board',open:null,flt:'all',toast:null,boot:true};
+ if(k==='table'){S.sel=7;S.enter='panel';}
+ if(k==='menu'||k==='summary'){S.view='menu';S.menuT=9;S.cat='דגים';S.cart=[{n:'ברוסקטה עגבניות ובזיליקום',course:'s',notes:[]},{n:'פוקאצ׳ה שום ורוזמרין',course:'s',notes:[]},{n:'ניוקי ברוטב רוזה',course:'m',notes:['בלי שום']},{n:'דניס שלם על הגריל',course:'m',notes:[]},{n:'לימונדה נענע',course:'k',notes:[]}];S.open=3;S.enter='menu';if(k==='summary'){S.sheet='summary';S.enter='sheet';S.open=-1;}}
+ if(k==='change'){S.sel=7;S.chg={num:7,c:'m',i:0,choice:'רביולי ריקוטה ותרד',notes:[]};S.sheet='change';S.enter='sheet';}
+ if(k==='alerts'){const t12=T(12);t12.s.forEach(x=>x.st='ready');t12.st='ready';t12.mins=0;outBanner(T(4));readyBanner(t12);}
+ cur=k;S.boot=k==='map'||k==='alerts';S.catIn=k==='menu';render();}
+const SHORT={map:'מפה',table:'שולחן',menu:'הזמנה',summary:'סיכום',change:'שינוי',alerts:'התראות','k-board':'לוח','k-ticket':'כרטיס','k-change':'שינוי','k-86':'אזל','k-pass':'פס','k-timing':'תזמון'};
+function navMark(){document.querySelectorAll('#nav .scr').forEach(b=>b.setAttribute('aria-current',b.dataset.k===cur?'true':'false'));
+ document.querySelectorAll('#nav .mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===MODE?'true':'false'));}
+function buildNav(){const list=MODE==='kitchen'?KSCREENS:SCREENS;
+ const mid=MODE==='both'?`<span class="bothhint">שלחו הזמנה מהטאבלט, והיא נוחתת במסך המטבח</span>`:list.map(([k,l],i)=>`<button type="button" class="scr" data-k="${k}" title="${l}"><b>${i+1}</b>${SHORT[k]}</button>`).join('');
+ $('#nav').innerHTML=`<span class="ttl">${logo(30)}YGR</span><span class="mode" role="group" aria-label="איזה ממשק">${[['waiter','מלצרית'],['kitchen','מטבח'],['both','שניהם יחד']].map(([m,l])=>`<button type="button" data-m="${m}">${l}</button>`).join('')}</span>${mid}<button type="button" class="tool" id="reset">איפוס</button><button type="button" class="tool" id="kiosk">מסך מלא</button>`;}
+function setMode(m,k){MODE=m;document.body.dataset.mode=m;buildNav();
+ if(m==='kitchen')goK(k||'k-board');else go(k||'map');
+ try{history.replaceState(null,'','#'+(m==='both'?'both':cur));}catch(_){}fit();}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='reset'){MODE==='kitchen'?goK(cur):go(MODE==='both'?'map':cur);return;}
+ if(b.id==='kiosk'){document.body.classList.add('kiosk');fit();const d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});return;}
+ if(b.dataset.m){setMode(b.dataset.m);return;}
+ try{history.replaceState(null,'','#'+b.dataset.k);}catch(_){}MODE==='kitchen'?goK(b.dataset.k):go(b.dataset.k);});
+function route(){const k=location.hash.slice(1);
+ if(k==='both')setMode('both');else if(KSCREENS.some(s=>s[0]===k))setMode('kitchen',k);else setMode('waiter',SCREENS.some(s=>s[0]===k)?k:'map');}
+addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(k!==cur&&!(k==='both'&&MODE==='both'))route();});
+$('#exitk').addEventListener('click',()=>{document.body.classList.remove('kiosk');fit();if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});});
+function fit(){const kiosk=document.body.classList.contains('kiosk');const pad=kiosk?0:24;
+ const tw=[kiosk?1180:1204,kiosk?820:844],tk=[kiosk?1920:1944,kiosk?1080:1104];
+ const nh=kiosk?0:($('#nav').offsetHeight+14);const aw=innerWidth-(kiosk?0:32),ah=innerHeight-(kiosk?0:24)-nh;
+ let s;if(MODE==='waiter')s=Math.min(aw/tw[0],ah/tw[1]);else if(MODE==='kitchen')s=Math.min(aw/tk[0],ah/tk[1]);else s=Math.min((aw-28)/(tw[0]+tk[0]),ah/tk[1]);
+ s=Math.min(s,kiosk?2:1);
+ [['#device','#wrap',tw],['#kdevice','#kwrap',tk]].forEach(([d,w,[W,H]])=>{$(d).style.transform=`scale(${s})`;$(w).style.width=W*s+'px';$(w).style.height=H*s+'px';});}
+addEventListener('resize',fit);
+setInterval(()=>{if(!S||S.sheet)return;S.tables.forEach(t=>{if(!t.free&&!t.other)t.mins++;});render();},60000);
+route();
+})();
+</script>
+
+</body>
+</html>
