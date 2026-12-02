@@ -196,12 +196,12 @@ svg{flex:none}
 .menuv{position:absolute;inset:0;background:var(--white);display:flex}
 .menuv.enter{animation:fadeIn .35s ease-out}
 @keyframes fadeIn{from{opacity:0}}
-.mmain{flex:1;min-width:0;display:flex;flex-direction:column;padding:40px 30px 0 30px}
-.mtop{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
-.back{display:flex;align-items:center;gap:4px;font-size:15px;font-weight:700;color:var(--soft);margin-bottom:6px}
-.mtop h3{margin:0;font-size:40px;font-weight:900;letter-spacing:-.04em;line-height:1}
-.mtop p{margin:6px 0 0;color:var(--soft);font-size:14px;font-weight:500}
-.cats{display:flex;gap:22px;margin-top:22px;border-bottom:2px solid var(--rule)}
+.mmain{flex:1;min-width:0;display:flex;flex-direction:column;padding:34px 30px 0 30px}
+.mtop{display:flex;align-items:center;gap:12px}
+.back{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--zone);color:var(--ink);flex:none}
+.mtop h3{margin:0;font-size:26px;font-weight:900;letter-spacing:-.03em;line-height:1}
+.mtop p{margin:0;color:var(--soft);font-size:14px;font-weight:600}
+.cats{display:flex;gap:22px;margin-top:12px;border-bottom:2px solid var(--rule)}
 .cats button{font-size:17px;font-weight:800;color:#B3B0A9;padding:10px 0 12px;border-bottom:3px solid transparent;margin-bottom:-2px;letter-spacing:-.01em}
 .cats button.on{color:var(--text);border-bottom-color:var(--hot)}
 .dishes{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:20px 0 24px;align-content:start}
@@ -386,6 +386,9 @@ body.kiosk .kdev{width:1920px;height:1080px}
 .khold{margin:6px 8px 4px;padding:10px 12px;border-radius:12px;border:1.5px dashed #CBD5E1;color:#5B6B82;font-size:15.5px;line-height:1.45}
 .khold b{display:block;color:#334155;font-size:15px;margin-bottom:2px}
 .kmodal .khold{font-size:18px}
+.khold2{margin:8px 8px 2px;padding-top:8px;border-top:1.5px dashed #CBD5E1;color:#5B6B82;font-size:14.5px;font-weight:700}
+.ki.held{padding:7px 8px}.ki.held .kn{color:#5B6B82;font-size:19px}
+.kmodal .ki.held .kn{font-size:22px}
 .ki.done .kn{color:#94A3B8}
 .ki.flashy{background:#EFF6FF}
 .kb{flex:none;display:inline-flex;align-items:center;gap:6px;height:48px;padding:0 18px;border-radius:13px;font-size:18px;font-weight:800;white-space:nowrap;transition:transform .12s}
@@ -447,6 +450,14 @@ body.kiosk .kdev{width:1920px;height:1080px}
 @keyframes kbeat{50%{box-shadow:0 0 0 8px rgba(37,99,235,.2)}}
 @keyframes kpulse{50%{box-shadow:inset 0 6px 0 var(--u),0 0 0 3px #3B82F6,0 0 0 12px rgba(59,130,246,.14)}}
 
+
+.dish{min-height:118px;padding:14px 16px;gap:3px;border-radius:18px}
+.dish .dic{position:absolute;top:12px;left:12px;width:32px;height:32px;border-radius:10px;margin:0}
+.dish .dic svg{width:17px;height:17px}
+.dish .dn{padding-left:40px;font-size:16px}
+.dish .dp{padding-top:6px}
+.dish .dp b{font-size:22px}
+.dishes{gap:12px;padding:14px 0 20px}
 </style>
 </head>
 <body>
@@ -480,7 +491,16 @@ const CN={s:'ראשונות',m:'עיקריות',d:'קינוחים',k:'שתייה
 const CATS={'פתיחים':['#F3EEE6','bowl'],'סלטים':['#E6F4EC','leaf'],'פסטות':['#FBF1DE','wheat'],'פיצות':['#FDECE6','pizza'],'דגים':['#E3ECFB','fish'],'קינוחים':['#F8E9F0','ice'],'שתייה':['#E2F2F6','cup']};
 const logo=s=>`<svg width="${s}" height="${s}" viewBox="0 0 46 46" aria-hidden="true"><rect width="46" height="46" rx="14" fill="#0E1B2E"/><path d="M11 22c3.5-5.5 9-8 14.5-8 5 0 8.5 2.8 10.5 8-2 5.2-5.5 8-10.5 8-5.5 0-11-2.5-14.5-8Z" fill="#F3F6FB"/><path d="M11.5 22 6 17v10Z" fill="#F3F6FB"/><circle cx="30.5" cy="20.5" r="1.7" fill="#0E1B2E"/><path d="M8 36c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2 2.5-2 5-2 2.5 2 5 2" stroke="#3B82F6" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
 function queue(){const q=[];for(const t of S.tables){if(t.other||t.free)continue;if((t.s||[]).some(x=>x.st==='ready'))q.push({n:t.num,p:0,txt:'ראשונות מוכנות, לאסוף מהפס'});const o=(t.m||[]).find(x=>x.st==='out');if(o)q.push({n:t.num,p:1,txt:`${o.n} אזל, להציע תחליף`});if(t.st==='wait')q.push({n:t.num,p:2,m:t.mins,txt:t.ask?'מחכים לחשבון':'מחכים להזמנה'});if(t.st==='hold')q.push({n:t.num,p:2,m:t.mins,txt:'לבדוק אם להוציא עיקריות'});if((t.wait||[]).some(w=>w.act==='בדוק בבר'))q.push({n:t.num,p:3,txt:'שתייה מחכה בבר'});}return q.sort((a,b)=>a.p-b.p||(b.m||0)-(a.m||0));}
-const NOTES=['בלי שום','בלי בצל','רוטב בצד','ללא גלוטן','אלרגיה לאגוזים'];
+const NOTE_CAT={'פתיחים':['בלי שום','בלי בצל','ללא גלוטן','רוטב בצד','אלרגיה לאגוזים'],
+ 'סלטים':['רוטב בצד','בלי בצל','בלי עגבניות','בלי קרוטונים','אלרגיה לאגוזים'],
+ 'פסטות':['בלי שום','בלי פרמזן','רוטב בצד','ללא גלוטן','אלרגיה לאגוזים'],
+ 'פיצות':['בלי בזיליקום','תוספת גבינה','בצק דק','ללא גלוטן','חתוך ל־8'],
+ 'דגים':['עשוי היטב','בלי רוטב','רוטב בצד','בלי שום','ללא גלוטן'],
+ 'קינוחים':['בלי אבקת סוכר','עם נר','2 כפיות','אלרגיה לאגוזים'],
+ 'שתייה':['בלי קרח','הרבה קרח','עם לימון','עם נענע','דבש בצד']};
+const NOTE_ITEM={'לימונדה נענע':['בלי קרח','הרבה קרח','עוד נענע','בלי סוכר','דבש במקום סוכר'],'קולה זירו':['בלי קרח','הרבה קרח','עם לימון','כוס עם קרח'],'מים מינרליים 1 ל׳':['עם לימון','בלי קרח','כוסות לכל השולחן'],'אספרסו':['קצר','ארוך','חלב בצד','סוכר בצד','חם מאוד'],'יין לבן, כוס':['קר מאוד','עם קרח','כוס נוספת'],'דניס שלם על הגריל':['עשוי היטב','בלי ראש','מפולט','בלי רוטב','רוטב בצד']};
+const base=n=>String(n).replace(/ ×\d+$/,'');
+const notesFor=n=>NOTE_ITEM[base(n)]||NOTE_CAT[CAT[base(n)]]||NOTE_CAT['פתיחים'];
 
 function freshTables(){return [
  {num:12,z:'hall',round:1,w:106,h:106,seats:4,x:150,y:286,st:'prep',guests:4,since:'20:55',mins:9,step:2,allergy:'אלרגיה לאגוזים',
@@ -499,7 +519,7 @@ function freshTables(){return [
   k:[{n:'יין לבן, כוס',st:'served'},{n:'מים מינרליים ×2',st:'served'}],wait:[]},
  {num:3,z:'hall',w:270,h:98,seats:8,x:222,y:492,st:'hold',guests:8,since:'20:41',mins:18,step:2,tag:'יום הולדת',
   s:[{n:'ברוסקטה ×4',st:'served'},{n:'פוקאצ׳ה ×4',st:'served'}],
-  m:[{n:'פטוצ׳יני אלפרדו',st:'held'},{n:'פטוצ׳יני אלפרדו',st:'held'},{n:'ארבע גבינות',st:'held'},{n:'ארבע גבינות',st:'held'},{n:'דניס שלם על הגריל',st:'held'},{n:'לזניה ירקות',st:'held'},{n:'ספגטי פומודורו',st:'held',note:'ללא גלוטן'},{n:'פיצה מרגריטה',st:'held'}],
+  m:[{n:'פטוצ׳יני אלפרדו',st:'held',note:'בלי פרמזן, רוטב בצד'},{n:'פטוצ׳יני אלפרדו',st:'held',note:'ללא גלוטן, מעט שמנת'},{n:'ארבע גבינות',st:'held',note:'בלי גורגונזולה'},{n:'ארבע גבינות',st:'held',note:'בצק דק, חתוך ל־8'},{n:'דניס שלם על הגריל',st:'held',note:'עשוי היטב, בלי ראש, בלי רוטב'},{n:'לזניה ירקות',st:'held',note:'בלי חצילים'},{n:'ספגטי פומודורו',st:'held',note:'ללא גלוטן, בלי שום, בלי בזיליקום'},{n:'פיצה מרגריטה',st:'held',note:'בלי בזיליקום, רוטב בצד'}],
   k:[{n:'לימונדה נענע ×3',st:'served'}],wait:[{n:'עוגת יום הולדת',d:'להוציא אחרי העיקריות, עם נר',act:'הבנתי'}]},
  {num:2,z:'hall',w:94,h:94,seats:2,x:480,y:492,st:'eat',guests:2,since:'20:30',mins:32,step:3,regular:1,
   s:[{n:'סלט עגבניות ובוראטה',st:'served'}],m:[{n:'רביולי ריקוטה ותרד',st:'served'},{n:'פילה מוסר ים בצלפים',st:'served'}],k:[{n:'יין לבן, כוס',st:'served'}],wait:[]},
@@ -647,12 +667,12 @@ function renderMenu(){
  let items='';for(const k of ['s','m','d','k'])if(g[k]){items+=`<div class="cgrp">${CN[k]}${k==='s'?', יוצאות מיד':k==='m'?', ממתינות להוצאה':''}</div>`;
   for(const [c,i] of g[k]){const open=S.open===i;items+=`<div class="citem${S.added&&i===S.cart.length-1?' slidein':''}"><button type="button" class="l1" data-act="open" data-i="${i}"><b>1× ${esc(c.n)}</b><span class="tab">₪${PRICE[c.n]}</span></button>
    ${c.notes.length&&!open?`<div>${c.notes.map(n=>`<span class="ntag">${esc(n)}</span>`).join('')}</div>`:''}
-   ${open?`<div class="notes">${NOTES.map(n=>`<button type="button" class="${c.notes.includes(n)?'on':''}" data-act="note" data-i="${i}" data-v="${esc(n)}">${esc(n)}</button>`).join('')}<button type="button" class="rm" data-act="rm" data-i="${i}">הסר מההזמנה</button></div>`:''}</div>`;}}
+   ${open?`<div class="notes">${notesFor(c.n).map(n=>`<button type="button" class="${c.notes.includes(n)?'on':''}" data-act="note" data-i="${i}" data-v="${esc(n)}">${esc(n)}</button>`).join('')}<button type="button" class="rm" data-act="rm" data-i="${i}">הסר מההזמנה</button></div>`:''}</div>`;}}
  const total=S.cart.reduce((a,c)=>a+PRICE[c.n],0);
  return `<div class="menuv${enter}">
   <div class="sbar"><span class="tab">21:05</span><span>Wi‑Fi 100%</span></div>
   <div class="mmain">
-   <div class="mtop"><div><button class="back" type="button" data-act="toMap">${I('chev',18,2.4)}חזרה למפה</button><h3>תפריט</h3><p class="tab">מזמינים לשולחן ${t.num}, ${t.guests} סועדים</p></div></div>
+   <div class="mtop"><button class="back" type="button" data-act="toMap" aria-label="חזרה למפה">${I('chev',18,2.4)}</button><h3>תפריט</h3><p class="tab">שולחן ${t.num}, ${t.guests} סועדים</p></div>
    <div class="cats" role="tablist">${Object.keys(MENU).map(c=>`<button type="button" role="tab" aria-selected="${c===S.cat}" class="${c===S.cat?'on':''}" data-act="cat" data-v="${c}">${c}</button>`).join('')}</div>
    <div class="dishes${S.catIn?' stagger':''}">${dishes}</div>
   </div>
@@ -687,7 +707,7 @@ function renderChange(){
    ${opts.map(d=>`<button type="button" class="opt${choice===d[0]?' on':''}" data-act="pickopt" data-v="${esc(d[0])}"><span class="ol"><span class="radio"></span>${esc(d[0])}</span><span class="op tab">₪${d[2]}</span></button>`).join('')}
    ${it.st!=='out'?`<button type="button" class="opt${choice==='__note'?' on':''}" data-act="pickopt" data-v="__note"><span class="ol"><span class="radio"></span>להשאיר את המנה ורק להוסיף הערה</span><span></span></button>`:''}
    <div class="lab">הערה למטבח, לא חובה</div>
-   <div class="chips2">${NOTES.slice(0,4).map(n=>`<button type="button" class="${(S.chg.notes||[]).includes(n)?'on':''}" data-act="chgnote" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+   <div class="chips2">${notesFor(S.chg.choice&&S.chg.choice!=='__note'?S.chg.choice:T(S.chg.num)[S.chg.c][S.chg.i].n).map(n=>`<button type="button" class="${(S.chg.notes||[]).includes(n)?'on':''}" data-act="chgnote" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>
    <div class="stot"><span>החשבון יתעדכן אוטומטית</span><b class="tab" style="font-size:26px">${ch>=0?'+':'−'}₪${Math.abs(ch)}</b></div></div>
   <div class="sfoot"><button class="btn ink" type="button" data-act="sendChange" ${choice?'':'disabled'}>שלח שינוי למטבח</button>${it.st!=='out'?`<button class="danger" type="button" data-act="cancelDish">בטל את המנה</button>`:''}</div></div></div>`;
 }
@@ -774,7 +794,7 @@ function kTickets(){const cs=K.flt==='all'?['s','m','d']:[K.flt];
  return S.tables.filter(t=>!t.free&&cs.some(c=>kItems(t,c).length)).sort((a,b)=>b.mins-a.mins);}
 function urg(t){return t.mins>=15?'var(--bad)':t.mins>=9?'#D97706':'#2563EB';}
 function kiRow(t,c,x,big){const it=x.it;let b='',cls='';
- if(it.st==='held'){cls='held';b=`<span class="kb wait">ממתין שהמלצרית תוציא</span>`;}
+ if(it.st==='held'){cls='held';b='';}
  else if(it.st==='sent'||it.st==='rec')b=`<button class="kb start" type="button" data-k="start" data-n="${t.num}" data-c="${c}" data-i="${x.i}">התחל</button>`;
  else if(it.st==='prep')b=`<button class="kb ready" type="button" data-k="ready" data-n="${t.num}" data-c="${c}" data-i="${x.i}">${I('check',16,3)}מוכן</button>`;
  else if(it.st==='ready'){cls='done';b=`<span class="kb onpass">על הפס</span>`;}
@@ -784,14 +804,14 @@ function kiRow(t,c,x,big){const it=x.it;let b='',cls='';
  const chg=it.st==='changed'&&it.was?`<div class="kchg">שונה עכשיו: <s>${esc(it.was)}</s> ← <b>${esc(it.n)}</b></div>`:'';
  return `<div class="ki ${cls}${it.st==='changed'?' flashy':''}"><div><div class="kn">${esc(it.n)}</div>${it.note?`<div class="kno">${esc(it.note)}</div>`:''}${sub}${chg}</div>${b}</div>`;}
 function kRows(t,c,xs,big){const hd=xs.filter(x=>x.it.st==='held'),rest=xs.filter(x=>x.it.st!=='held');
- return rest.map(x=>kiRow(t,c,x,big)).join('')+(hd.length?`<div class="khold"><b>${hd.length} ממתינות שהמלצרית תוציא למטבח</b>${hd.map(x=>esc(x.it.n)+(x.it.note?` (${esc(x.it.note)})`:'')).join(', ')}</div>`:'');}
+ return rest.map(x=>kiRow(t,c,x,big)).join('')+(hd.length?`<div class="khold2">${hd.length} ממתינות שהמלצרית תוציא למטבח</div>`+hd.map(x=>kiRow(t,c,x,big)).join(''):'');}
 function kTicket(t,big){const cs=K.flt==='all'?['s','m','d']:[K.flt];
  const allLive=cs.flatMap(c=>kItems(t,c)).map(x=>x.it);
  const nh=allLive.filter(i=>i.st!=='held');const isNew=nh.length>0&&nh.every(i=>i.st==='sent');const isChg=allLive.some(i=>i.st==='changed');
  let body='';for(const c of cs){const xs=kItems(t,c);if(!xs.length)continue;const canAll=xs.some(x=>x.it.st==='prep');
   body+=`<div class="tkc"><span>${KCN[c]}</span>${canAll&&!big?`<button class="kmini" type="button" data-k="all" data-n="${t.num}" data-c="${c}">הכל מוכן</button>`:''}</div>`+kRows(t,c,xs,big);}
  return `<article class="tk${isNew?' new':''}${isChg?' chg':''}" style="--u:${urg(t)}">
-  <button class="tkh" type="button" data-k="open" data-n="${t.num}"><span><span class="tn"><small>שולחן</small>${t.num}</span><span class="tw">${t.guests||''} סועדים, ${who(t)}</span></span><span class="tt tab">${t.mins}<small>דק׳</small></span></button>
+  <button class="tkh" type="button" data-k="open" data-n="${t.num}"><span><span class="tn">${t.num}</span><span class="tw">${t.guests||''} סועדים, ${who(t)}</span></span><span class="tt tab">${t.mins}<small>דק׳</small></span></button>
   ${isNew?'<div class="tkbadge">הזמנה חדשה</div>':isChg?'<div class="tkbadge blue">יש שינוי</div>':''}
   ${t.allergy?`<div class="tkal">${I('nut',18,2.4)}${t.allergy}</div>`:''}
   <div class="tkb">${body}</div></article>`;}
