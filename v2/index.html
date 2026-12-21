@@ -494,6 +494,15 @@ body.kiosk .kdev{width:1920px;height:1080px}
 .kcf-b{display:flex;gap:12px;justify-content:center}.kcf-b .kbtn{min-width:180px;justify-content:center}
 .kbtn.red.solid{background:#DC2626;color:#fff;box-shadow:none}
 .ktact{display:inline-flex;align-items:center;gap:6px;margin-inline-start:10px;padding:8px 16px;border-radius:12px;background:rgba(255,255,255,.15);color:#fff;font-weight:800;font-size:18px}
+
+.dish{padding:0 0 14px;overflow:hidden;min-height:0}
+.dish .dph{display:block;height:112px;margin-bottom:8px;overflow:hidden;background:#E8EDF3}
+.dish .dph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.dish:hover:not([disabled]) .dph img{transform:scale(1.06)}
+.dish .dn,.dish .dd,.dish .dp{padding-inline:14px}
+.dish .dn{padding-left:14px}
+.dish.out .dph img{filter:grayscale(1);opacity:.5}
+.dish .qty{z-index:2}
 </style>
 </head>
 <body>
@@ -535,6 +544,7 @@ const NOTE_CAT={'פתיחים':['בלי שום','בלי בצל','ללא גלוט
  'קינוחים':['בלי אבקת סוכר','עם נר','2 כפיות','אלרגיה לאגוזים'],
  'שתייה':['בלי קרח','פרוסת לימון','עלי נענע','דבש בצד','קשית']};
 const NOTE_ITEM={'לימונדה נענע':['בלי קרח','עוד נענע','בלי סוכר','דבש במקום סוכר','בכוס גבוהה'],'קולה זירו':['כוס עם קרח','פרוסת לימון','קשית','לפתוח ליד הלקוח'],'מים מינרליים 1 ל׳':['פרוסת לימון','כוסות לכל השולחן','מים חמים בצד'],'אספרסו':['קצר','ארוך','חלב בצד','סוכר בצד','חם מאוד'],'יין לבן, כוס':['קר מאוד','כוס נוספת','טעימה לפני מזיגה'],'דניס שלם על הגריל':['עשוי היטב','בלי ראש','מפולט','בלי רוטב','רוטב בצד']};
+const IMG={'פיצה מרגריטה':'img/d01.jpg','ברוסקטה עגבניות ובזיליקום':'img/d02.jpg','פוקאצ׳ה שום ורוזמרין':'img/d03.jpg','ארנצ׳יני פטריות':'img/d04.jpg','קרפצ׳יו סלק ועיזים':'img/d05.jpg','סלט קיסר':'img/d06.jpg','סלט עגבניות ובוראטה':'img/d07.jpg','סלט יווני':'img/d08.jpg','פטוצ׳יני אלפרדו':'img/d09.jpg','ניוקי ברוטב רוזה':'img/d10.jpg','רביולי ריקוטה ותרד':'img/d11.jpg','ספגטי פומודורו':'img/d12.jpg','לזניה ירקות':'img/d13.jpg','ארבע גבינות':'img/d14.jpg','פטריות וטרפל':'img/d15.jpg','פילה סלמון בתנור':'img/d16.jpg','דניס שלם על הגריל':'img/d17.jpg','פילה לברק בחמאת לימון':'img/d18.jpg','קציצות טונה ברוטב עגבניות':'img/d19.jpg','פילה מוסר ים בצלפים':'img/d20.jpg','פיש אנד צ׳יפס':'img/d21.jpg','טירמיסו':'img/d22.jpg','פנה קוטה פירות יער':'img/d23.jpg','גלידה איטלקית':'img/d24.jpg','לימונדה נענע':'img/d25.jpg','קולה זירו':'img/d26.jpg','מים מינרליים 1 ל׳':'img/d27.jpg','אספרסו':'img/d28.jpg','יין לבן, כוס':'img/d29.jpg'};
 const base=n=>String(n).replace(/ ×\d+$/,'');
 const notesFor=n=>NOTE_ITEM[base(n)]||NOTE_CAT[CAT[base(n)]]||NOTE_CAT['פתיחים'];
 
@@ -699,7 +709,7 @@ function renderMenu(){
  const inCart=n=>S.cart.filter(c=>c.n===n).length;
  const q=(S.q||'').trim();const list=q?Object.entries(MENU).flatMap(([c,ds])=>ds.map(d=>[d[0],d[1],d[2],d[3],c])).filter(d=>d[0].includes(q)||d[1].includes(q)):MENU[S.cat].map(d=>[d[0],d[1],d[2],d[3],S.cat]);
  const dishes=(list.length?'':`<div class="noq">לא נמצאה מנה בשם "${esc(q)}"</div>`)+list.map(([n,d,p,out,cc])=>{const k=inCart(n);return `<button class="dish${out?' out':''}${k?' in':''}${S.added===n?' bump':''}" type="button" ${out?'disabled aria-disabled="true"':''} data-act="add" data-n="${esc(n)}">
-   ${k?`<span class="qty tab">${k}</span>`:''}<span class="dic" style="--b:${CATS[cc][0]}">${I(CATS[cc][1],21,1.8)}</span><span class="dn">${esc(n)}</span><span class="dd">${esc(d)}</span>
+   ${k?`<span class="qty tab">${k}</span>`:''}<span class="dph"><img src="${IMG[n]}" alt="" loading="lazy" decoding="async"></span><span class="dn">${esc(n)}</span><span class="dd">${esc(d)}</span>
    <span class="dp"><b class="tab"><small>₪</small>${p}</b>${out?'<span class="oos">אזל, יחזור מחר</span>':`<span class="plus">${I('plus',18,2.6)}</span>`}</span></button>`;}).join('');
  const g={};S.cart.forEach((c,i)=>{(g[c.course]=g[c.course]||[]).push([c,i]);});
  let items='';for(const k of ['s','m','d','k'])if(g[k]){items+=`<div class="cgrp">${CN[k]}${k==='s'?', יוצאות מיד':k==='m'?', ממתינות להוצאה':''}</div>`;
