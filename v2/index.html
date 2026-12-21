@@ -780,6 +780,12 @@ function render(){
  const kb=kscr.querySelector('.kmb');const kk=kb?kb.scrollTop:0;renderK();const kb2=kscr.querySelector('.kmb');if(kb2)kb2.scrollTop=kk;navMark();
 }
 let toastT;function toast(m,a){S.toast=m;S.toastAct=a||null;clearTimeout(toastT);toastT=setTimeout(()=>{S.toast=null;S.toastAct=null;if(a)S.undo=null;render();},a?5500:2600);}
+const TEST=/(^|[?&])test\b/.test(location.search);
+function test86(nm,only){const d=Object.values(MENU).flat().find(d=>d[0]===nm);if(!d||d[3])return;d[3]=true;
+ for(const t of S.tables.filter(x=>x.num===only))for(const c of ['s','m','d'])for(const it of t[c]||[])if(it.n===nm&&['sent','rec','held','prep'].includes(it.st)){it.st='out';if(!t.other){t.st='out';outBanner(t,it);}}}
+function testKitchenOrder(){const t=T(18);if(!t.free)return;Object.assign(t,{free:0,st:'prep',guests:4,since:'21:04',mins:0,step:2,allergy:'אלרגיה לאגוזים',kseq:Date.now(),
+ s:[{n:'סלט עגבניות ובוראטה',st:'sent'},{n:'ארנצ׳יני פטריות',st:'sent'}],m:[{n:'ניוקי ברוטב רוזה',st:'held'},{n:'פיצה מרגריטה',st:'held'}],d:[],k:[],wait:[]});
+ ktoast('הזמנה חדשה נכנסה: שולחן 18');render();}
 function later(fn,ms){if(MODE!=='waiter')return;S.timers.push(setTimeout(()=>{fn();render();},ms));}
 function banner(b){S.ring=true;S.banners=[b,...S.banners.filter(x=>x.key!==b.key)].slice(0,2);}
 function readyBanner(t,c='s'){const nm={s:'הראשונות',m:'העיקריות',d:'הקינוחים'}[c];const k=(t[c]||[]).filter(x=>x.st==='ready').length;banner({key:'r'+c+t.num,k:'go',t:`שולחן ${t.num}: ${nm} מוכנות לאיסוף`,s:`${k} מנות מחכות על הפס`,a:'בדרך',n:t.num});}
@@ -826,7 +832,8 @@ scr.addEventListener('click',e=>{
    for(const x of S.cart){if(x.course==='s')tt.s.push(mk(x));else if(x.course==='m'){const o=mk(x);if(S.hold&&hadS)o.st='held';tt.m.push(o);}else if(x.course==='d')(tt.d=tt.d||[]).push(mk(x));else{const o=mk(x);o.st='bar';(tt.k=tt.k||[]).push(o);}}
    tt.st='prep';tt.step=Math.max(tt.step,2);tt.mins=0;
    S.sheet=null;S.view='map';S.sel=tt.num;S.enter='panel';S.cart=[];S.fly={x:tt.x,y:tt.y};setTimeout(()=>{S.fly=null;},1300);toast(`ההזמנה של שולחן ${tt.num} נשלחה למטבח`,{label:'ביטול',act:'undoSend'});
-   const num=tt.num;
+   const num=tt.num;const TD='דניס שלם על הגריל';
+   if(TEST&&[...tt.s,...tt.m].some(x=>x.n===TD&&x.st!=='served'))later(()=>test86(TD,num),10000);
    later(()=>{const q=T(num);[...q.s,...q.m].forEach(x=>{if(x.st==='sent')x.st='rec';});},2500);
    later(()=>{const q=T(num);q.s.forEach(x=>{if(x.st==='rec')x.st='prep';});},5000);
    later(()=>{const q=T(num);let any=false;q.s.forEach(x=>{if(x.st==='prep'){x.st='ready';any=true;}});(q.k||[]).forEach(x=>{if(x.st==='bar')x.st='served';});if(any){q.st='ready';q.mins=0;readyBanner(q);}},9000);
@@ -962,7 +969,7 @@ function navMark(){document.querySelectorAll('#nav .scr').forEach(b=>b.setAttrib
 function buildNav(){const list=MODE==='kitchen'?KSCREENS:SCREENS;
  const mid=MODE==='both'?`<span class="bothhint">שלחו הזמנה מהטאבלט, והיא נוחתת במסך המטבח</span>`:list.map(([k,l],i)=>`<button type="button" class="scr" data-k="${k}" title="${l}"><b>${i+1}</b>${SHORT[k]}</button>`).join('');
  $('#nav').innerHTML=`<span class="ttl">${logo(30)}YGR</span><span class="mode" role="group" aria-label="איזה ממשק">${[['waiter','מלצרית'],['kitchen','מטבח'],['both','שניהם יחד']].map(([m,l])=>`<button type="button" data-m="${m}">${l}</button>`).join('')}</span>${mid}<button type="button" class="tool" id="reset">איפוס</button><button type="button" class="tool" id="kiosk">מסך מלא</button>`;}
-function setMode(m,k){MODE=m;document.body.dataset.mode=m;buildNav();
+function setMode(m,k){MODE=m;if(TEST&&m==='kitchen'&&!window._kt)window._kt=setTimeout(testKitchenOrder,20000);document.body.dataset.mode=m;buildNav();
  if(m==='kitchen')goK(k||'k-board');else go(k||'map');
  try{history.replaceState(null,'','#'+(m==='both'?'both':cur));}catch(_){}fit();}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
